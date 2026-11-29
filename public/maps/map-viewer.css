@@ -151,3 +151,5 @@
   .wm-type-panel:not([hidden]),.wm-selection:not([hidden]){animation:none}
 }
 .wm-toolbar>[data-action=filters]{align-items:center;justify-content:center}
+
+.wm-title{font-size:15px;font-weight:600;margin:0 8px 0 0;white-space:nowrap;align-self:center}

@@ -225,3 +225,4 @@ html{scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
 .auth-dialog[data-state=error] .posts-status{border-left-color:var(--error-text);color:var(--error-text);}
 @keyframes community-content-enter{from{opacity:0;}to{opacity:1;}}
 @media(prefers-reduced-motion:reduce){.post-form .post-preview[open]>:not(summary){animation:none;}}
+

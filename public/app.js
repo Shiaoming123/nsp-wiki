@@ -545,6 +545,42 @@
   document.addEventListener('keydown', event => { if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) && !$('detail').open) { event.preventDefault(); (window.Guide?.focusSearch || (()=>$('search').focus()))(); } });
   document.querySelector('.skip-link').addEventListener('click', event => { event.preventDefault(); $('main-content').focus(); $('main-content').scrollIntoView({block:'start'}); });
   window.addEventListener('hashchange', syncHash);
+  /* 像素图整数倍缩放：9×9 这类素材按非整数倍拉伸会发糊 */
+  const PIXEL_IMAGES = '.item-art img,.category-symbol img,.detail-art img,.enemy-art img,.enemy-detail-art img,.home-quick a>img,.home-channel-art,.home-articles-symbol img'
+  const PIXEL_BOXES = '.item-art,.category-symbol,.detail-art,.enemy-art,.enemy-detail-art,.home-articles-symbol'
+  function pixelFit() {
+    for (const img of document.querySelectorAll(PIXEL_IMAGES)) {
+      const natW = img.naturalWidth, natH = img.naturalHeight;
+      if (!natW || !natH) {
+        if (!img.dataset.pixelBound) { img.dataset.pixelBound = '1'; img.addEventListener('load', schedulePixelFit, { once: true }); }
+        continue;
+      }
+      const box = img.closest(PIXEL_BOXES);
+      let maxW, maxH;
+      if (box) {
+        const cs = getComputedStyle(box);
+        maxW = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        maxH = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      } else {
+        /* 自身盒子：先清掉上次写入的 inline 尺寸，才能量到 CSS 定义的当前断点尺寸 */
+        img.style.width = '';
+        img.style.height = '';
+        maxW = img.clientWidth;
+        maxH = img.clientHeight;
+      }
+      if (!(maxW > 0 && maxH > 0)) continue;
+      const fit = Math.min(maxW / natW, maxH / natH);
+      const scale = fit >= 1 ? Math.floor(fit) : fit;
+      img.style.width = `${natW * scale}px`;
+      img.style.height = `${natH * scale}px`;
+    }
+  }
+  let pixelFitTimer;
+  function schedulePixelFit() { clearTimeout(pixelFitTimer); pixelFitTimer = setTimeout(pixelFit, 60); }
+  new MutationObserver(schedulePixelFit).observe(document.body, { childList: true, subtree: true });
+  addEventListener('resize', schedulePixelFit);
+  addEventListener('load', schedulePixelFit);
+  schedulePixelFit();
   window.Wiki = {get data(){return state.data;}, el, art, getItem, plainText, openNewItems, isNewItem, newItemBadge, itemDetails, readItemMapLocations, itemEffects, showItem, closeDetail, nativeStat, sortItems, sortValue};
   fetch('data/items.json',{cache:'no-cache'}).then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); }).then(data => {
     if (!Array.isArray(data.items) || !Array.isArray(data.categories)) throw new Error('资料格式不正确');

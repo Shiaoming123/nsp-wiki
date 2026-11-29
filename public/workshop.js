@@ -333,7 +333,7 @@ export function mountWorkshop(root, mode='current') {
       const previousDiagram=workspace.querySelector('.workshop-diagram');if(previousDiagram){diagramView.left=previousDiagram.scrollLeft;diagramView.top=previousDiagram.scrollTop;}
       diagramObserver?.disconnect();diagramObserver=null;cancelAnimationFrame(diagramFrame);if(resetView)diagramView={zoom:null,left:0,top:0};
       inspectorRoot=null;workspace.replaceChildren();overview.replaceChildren();overview.hidden=!build;copyImage.disabled=downloadImage.disabled=compare.disabled=!build;downloadImage.onclick=()=>exportCurrent(false);save.disabled=!build||busy||plans.blocked;
-      if(!build){workspace.classList.remove('is-melee');workspace.append(el('div','workshop-empty','选择主武器，开始装配。'));return;}
+      if(!build){workspace.classList.remove('is-melee');const empty=el('div','workshop-empty','选择主武器，开始装配。');empty.append(el('p','guide-note','步骤：1 选主武器 → 2 加配件 → 3 保存方案或加入对比'));workspace.append(empty);return;}
       const validation=validatePlan(build),result=engine.calculate(build),stats=engine.displayStats(build),isMelee=data.items[build.itemId].kind==='melee';
       try{liveReport=reportModel.capture({name:nameInput.value,build});overview.append(renderWorkshopReport(liveReport,{el,art,useCatalogEffects}));}catch(error){liveReport=null;overview.append(el('p','guide-note',error.message));}
       workspace.classList.toggle('is-melee',isMelee);save.disabled=save.disabled||!validation.valid;save.textContent=validation.complete?'保存方案':'保存未完成草稿';
