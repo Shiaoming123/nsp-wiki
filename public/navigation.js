@@ -131,6 +131,15 @@
     const surface=root.querySelector('[data-search-surface]');if(surface)installSearch(surface);
   }
   function setup(){
+    const header=document.querySelector('.site-header');
+    if(header&&!header.querySelector('.mobile-menu-button')){
+      const menu=make('button','mobile-menu-button secondary-button','菜单');menu.type='button';menu.setAttribute('aria-label','打开攻略菜单');menu.setAttribute('aria-expanded','false');
+      const search=header.querySelector('.site-search-button');header.insertBefore(menu,search||null);
+      const closeMenu=()=>{document.body.classList.remove('mobile-menu-open');menu.setAttribute('aria-expanded','false');};
+      menu.onclick=()=>{const open=document.body.classList.toggle('mobile-menu-open');menu.setAttribute('aria-expanded',String(open));};
+      header.querySelectorAll('.channel-navigation a,.channel-links a').forEach(a=>a.addEventListener('click',closeMenu));
+      document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
+    }
     installDisclosure(document.getElementById('version-notes'));
     if(!window.WIKI_STATIC_BUILD&&document.body.classList.contains('seo-page'))enterPage('reading',document.querySelector('main>article'));
     for(const channel of channels())channel.addEventListener('toggle',()=>{if(channel.open)for(const other of channels())if(other!==channel)other.open=false;});

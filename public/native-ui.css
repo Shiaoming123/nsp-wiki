@@ -67,3 +67,22 @@ body[data-wiki-page=items] .catalog{margin-top:14px}
 .terminal-item .item-detail-summary::-webkit-scrollbar{display:none}
 .terminal-item .item-detail-summary{padding-bottom:0!important}
 .terminal-item .item-detail-summary .card-capture-tools{margin-bottom:0!important}
+/* A2: 全站字号与间距 */
+a.brand{font-size:17px}
+body[data-wiki-page] .reading-directory,body[data-wiki-page] .reading-directory :is(a,strong,small),body[data-wiki-page] :is(.channel-links a,footer a){font-size:14px}
+body[data-wiki-page=workshop] h2,body[data-wiki-page=tiers] h2,body[data-wiki-page=updates] h2{font-size:21px}
+body[data-wiki-page=feedback] h1{font-size:28px}
+body[data-wiki-page=quests] .quest-semantic-tag{font-size:12px}
+body[data-wiki-page=maps] :is(.wm-toolbar label,.wm-toolbar select){font-size:14px}
+body[data-wiki-page=maps] .wm-status{font-size:12px}
+.items,.categories{gap:12px}
+.category{padding:16px}
+.item-art{margin:8px}
+.browser{margin-top:32px;padding-top:24px}
+body[data-wiki-page] .brand small{font-size:12px}
+body[data-wiki-page] :is(.guide-note,.kicker,.wiki-feedback-prompt,.mechanic-count,.mechanic-search-label,.wm-data-note,.enemy-variant,.quest-semantic-tag){font-size:12px}
+body[data-wiki-page] :is(label,select){font-size:14px}
+body[data-wiki-page=items] h2,body[data-wiki-page=workshop] h2,body[data-wiki-page=tiers] h2,body[data-wiki-page=updates] h2,body[data-wiki-page=mechanics] h2{font-size:21px}
+body[data-wiki-page=workshop] h2,body[data-wiki-page=tiers] h2,body[data-wiki-page=updates] h2{font-size:21px!important}
+body[data-wiki-page] :is(.secondary-button,.primary-button,label,select,.quest-back){font-size:14px!important}
+body[data-wiki-page=home] small{font-size:12px}

@@ -549,7 +549,14 @@
   const PIXEL_IMAGES = '.item-art img,.category-symbol img,.detail-art img,.enemy-art img,.enemy-detail-art img,.home-quick a>img,.home-channel-art,.home-articles-symbol img'
   const PIXEL_BOXES = '.item-art,.category-symbol,.detail-art,.enemy-art,.enemy-detail-art,.home-articles-symbol'
   function pixelFit() {
-    for (const img of document.querySelectorAll(PIXEL_IMAGES)) {
+    const images = [...document.querySelectorAll(PIXEL_IMAGES)];
+    /* 自身盒子：先统一清掉上次写入的 inline 尺寸，才能量到 CSS 定义的当前断点尺寸 */
+    for (const img of images) {
+      if (!img.closest(PIXEL_BOXES)) { img.style.width = ''; img.style.height = ''; }
+    }
+    /* 读齐再写：逐张读-写会让整页每张图强制重排一次，图片多的分类页会卡住主线程 */
+    const jobs = [];
+    for (const img of images) {
       const natW = img.naturalWidth, natH = img.naturalHeight;
       if (!natW || !natH) {
         if (!img.dataset.pixelBound) { img.dataset.pixelBound = '1'; img.addEventListener('load', schedulePixelFit, { once: true }); }
@@ -562,17 +569,17 @@
         maxW = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
         maxH = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
       } else {
-        /* 自身盒子：先清掉上次写入的 inline 尺寸，才能量到 CSS 定义的当前断点尺寸 */
-        img.style.width = '';
-        img.style.height = '';
         maxW = img.clientWidth;
         maxH = img.clientHeight;
       }
       if (!(maxW > 0 && maxH > 0)) continue;
       const fit = Math.min(maxW / natW, maxH / natH);
       const scale = fit >= 1 ? Math.floor(fit) : fit;
-      img.style.width = `${natW * scale}px`;
-      img.style.height = `${natH * scale}px`;
+      jobs.push([img, `${natW * scale}px`, `${natH * scale}px`]);
+    }
+    for (const [img, width, height] of jobs) {
+      if (img.style.width !== width) img.style.width = width;
+      if (img.style.height !== height) img.style.height = height;
     }
   }
   let pixelFitTimer;
