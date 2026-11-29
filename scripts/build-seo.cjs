@@ -116,7 +116,7 @@ function metadata(url, title, description, crumbs = [], image = '', noindex = fa
   return `<title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="${noindex||!INDEXABLE?'noindex,follow':'index,follow,max-image-preview:large'}">${noindex?'':`<link rel="canonical" href="${esc(ORIGIN+url)}">`}<meta property="og:type" content="website"><meta property="og:site_name" content="NSP Wiki"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(ORIGIN+url)}"><meta property="og:locale" content="zh_CN"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}">${image?`<meta property="og:image" content="${esc(ORIGIN+'/'+image)}"><meta name="twitter:image" content="${esc(ORIGIN+'/'+image)}">`:''}<script type="application/ld+json">${json(data)}</script>`;
 }
 function writeReadingPage(filename, markup) {
-  const delays = [100, 300];
+  const delays = [100, 300, 1000, 2000, 3000];
   for (let attempt = 0; ; attempt++) {
     try {
       fs.writeFileSync(filename, markup);
@@ -126,7 +126,7 @@ function writeReadingPage(filename, markup) {
         ['UNKNOWN', 'EBUSY', 'EPERM'].includes(error.code);
       if (!transientOpen) throw error;
       if (attempt === delays.length) {
-        error.message += ' (reading page, 3 attempts)';
+        error.message += ` (writing page, ${delays.length + 1} attempts)`;
         throw error;
       }
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, delays[attempt]);

@@ -129,6 +129,8 @@
     const template=document.getElementById('home-template');
     root.replaceChildren(template?template.content.cloneNode(true):make('p','status error','首页暂时无法读取，请使用上方频道进入攻略。'));
     const surface=root.querySelector('[data-search-surface]');if(surface)installSearch(surface);
+    const featured=root.querySelector('[data-home-featured]');
+    if(featured){let tries=0;const mount=()=>{if(!featured.isConnected)return;if(window.WikiArticles?.renderHomeFeatured)return window.WikiArticles.renderHomeFeatured(featured);if(++tries<40)setTimeout(mount,50);};mount();}
   }
   function setup(){
     const header=document.querySelector('.site-header');

@@ -106,6 +106,47 @@ function miniature(key) {const e=byKey(key);return e?`<span class="mini-ref">${e
 
 function cardHtml(a) {const liked=!!state.likes[a.id];return `<article class="guide-card"><a class="guide-cover" href="#article/${encodeURIComponent(a.id)}" aria-label="阅读：${esc(a.title)}"><span class="cover-category">${esc(a.category)}</span>${artHtml(a)}${a.video?`<span class="video-tag">${icon('play')}附视频</span>`:''}</a><div class="guide-copy"><h3><a href="#article/${encodeURIComponent(a.id)}">${esc(a.title)}</a></h3><p>${esc(a.summary)}</p><div class="mini-refs">${articleRefs(a).slice(0,2).map(miniature).join('')}</div><div class="author-line"><span class="avatar">${esc(a.author.slice(0,1))}</span><span>${esc(a.author)}</span><span>· ${esc(a.date)}</span></div><div class="card-bottom"><span>${icon('clock')}${a.minutes||3} 分钟阅读</span><span>${icon('heart')}${(a.likes||0)+(liked?1:0)}</span></div></div></article>`;}
 
+function homeHeart(){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M20.5 4.5a5 5 0 0 0-7.1 0L12 6l-1.4-1.5a5 5 0 0 0-7.1 7.1L12 20l8.5-8.4a5 5 0 0 0 0-7.1Z');svg.append(path);return svg;}
+
+function homeFallback(){const fallback=document.createElement('span');fallback.className='home-featured-fallback';fallback.setAttribute('aria-hidden','true');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3V4Zm9 2v15');svg.append(path);fallback.append(svg);return fallback;}
+
+function homeArtNode(a){
+  const wrap=document.createElement('span'),cover=safeImage(a.cover);wrap.className='home-featured-media';
+  if(cover){const img=document.createElement('img');img.className='wide';img.src=cover;img.alt='攻略封面';img.loading='lazy';img.addEventListener('error',()=>wrap.replaceChildren(homeFallback()),{once:true});wrap.append(img);return wrap;}
+  const entry=byKey((a.refs||[])[0]),src=safeImage(entry?.image);
+  if(src){const img=document.createElement('img');img.className='pixel';img.src=src;img.alt='';img.loading='lazy';img.addEventListener('error',()=>wrap.replaceChildren(homeFallback()),{once:true});wrap.append(img);return wrap;}
+  wrap.append(homeFallback());return wrap;
+}
+
+function homeCardNode(a){
+  const href='#article/'+encodeURIComponent(a.id),card=document.createElement('article');card.className='home-featured-card';
+  const link=document.createElement('a');link.className='home-featured-art';link.href=href;link.setAttribute('aria-label','阅读：'+a.title);
+  const category=document.createElement('span');category.className='cover-category';category.textContent=a.category||'玩家攻略';
+  link.append(category,homeArtNode(a));
+  const copy=document.createElement('div');copy.className='home-featured-copy';
+  const h3=document.createElement('h3'),title=document.createElement('a');
+  title.href=href;title.textContent=a.title;h3.append(title);
+  const summary=document.createElement('p');summary.textContent=a.summary||'';
+  const meta=document.createElement('div');meta.className='home-featured-meta';
+  const author=document.createElement('span');author.className='home-featured-author';author.textContent=a.author||'探索者';
+  const detail=document.createElement('span');detail.textContent=`· ${a.date||''} · ${a.minutes||3} 分钟`;
+  const likes=document.createElement('span');likes.className='home-featured-likes';likes.append(homeHeart(),document.createTextNode(String(a.likes||0)));
+  meta.append(author,detail,likes);copy.append(h3,summary,meta);card.append(link,copy);return card;
+}
+
+async function renderHomeFeatured(root){
+  if(!root||window.WIKI_STATIC_BUILD||root.dataset.homeFeaturedState)return;
+  const section=root.closest('.home-featured');if(!section)return;
+  root.dataset.homeFeaturedState='loading';
+  try{
+    const result=await api('articles?sort=popular');
+    const rows=(result.articles||[]).filter(a=>a&&a.id&&a.title).slice(0,3);
+    if(!rows.length||!root.isConnected){delete root.dataset.homeFeaturedState;return;}
+    root.replaceChildren(...rows.map(homeCardNode));
+    root.dataset.homeFeaturedState='done';section.hidden=false;
+  }catch{delete root.dataset.homeFeaturedState;section.hidden=true;}
+}
+
 function sidebar(article){const refs=refsFromBody(article.body);return `<aside class="reader-aside"><h2>本篇关联 <span class="muted">${refs.length}</span></h2><p>点开资料卡，接着读这篇攻略。</p>${Object.entries(kinds).map(([kind,label])=>{const rs=refs.filter(r=>r.kind===kind);return rs.length?`<div class="ref-group-title"><span>${label}</span><span>${rs.length}</span></div>${rs.map(r=>{const e=entity(r.kind,r.id);return `<button class="sidebar-ref" data-entity="${esc(r.kind+':'+r.id)}" data-label="${esc(r.label)}">${imageHtml(e)}<span>${esc(e?.name||r.label)}<small>${esc(e?.category||'资料暂不可用')}</small></span>${icon('external')}</button>`;}).join('')}`:'';}).join('')}<div class="aside-foot">词条取自 Wiki 资料库。作者的攻略经验与图鉴资料分别保留。</div></aside>`;}
 
 function videoHtml(article){const v=article.video;if(!v)return '';return `<section class="video-section" aria-label="攻略视频"><div class="video-heading"><h2>配合视频一起看</h2><a href="https://www.bilibili.com/video/${esc(v.bvid)}/?p=${v.page}" target="_blank" rel="noopener noreferrer">在 B 站打开 ${icon('external')}</a></div><div class="video-player" id="video-player"><button class="video-poster" data-action="load-video"><span class="play-circle">${icon('play')}</span><strong>${esc(v.title||'攻略视频')}</strong><small>B站视频 · 第 ${v.page} P · 点击加载播放器</small></button></div><div class="video-caption"><span>${esc(v.attribution||'链接与署名由攻略作者提供')}</span><button class="text-button" data-action="unload-video" hidden>收起播放器</button></div><p class="small-note">不自动播放。若平台限制播放，请使用上方的 B 站原链接。</p></section>`;}
@@ -393,5 +434,5 @@ document.addEventListener('submit',async event=>{if(!host?.contains(event.target
 
 window.addEventListener('community-account-change',()=>{const next=window.CommunityAuth.account?.username||'';if(next===identity)return;backupDraft();identity=next;state.draft=null;savedFingerprint='';saveBlocked=false;state.comments={};state.commentMore={};state.likes={};state.saved={};clearTimeout(saveTimer);if(host?.isConnected)loadView();});
 window.addEventListener('pagehide',()=>{captureDraft();backupDraft();});
-window.WikiArticles={async mount(root,options){const mountId=++mountSequence;activeMount=mountId;host=root;viewOptions=options;viewKind=options.kind;viewId=options.id||'';await loadView();return {flush(){if(activeMount!==mountId)return Promise.resolve();if(viewKind==='write'&&identity&&state.draft&&hasDraftContent()&&fingerprint(state.draft)!==savedFingerprint)return saveDraft();return Promise.resolve();},dispose(){if(activeMount!==mountId)return;captureDraft();backupDraft();clearTimeout(saveTimer);clearTimeout(searchTimer);richController?.destroy();richController=null;readingController?.dispose();readingController=null;entityTrail=[];entityOrigin=null;host?.querySelectorAll('dialog[open]').forEach(d=>d.close());if(host===root){host=null;viewOptions=null;viewSerial++;root.classList.remove('article-page');}}};}};
+window.WikiArticles={async mount(root,options){const mountId=++mountSequence;activeMount=mountId;host=root;viewOptions=options;viewKind=options.kind;viewId=options.id||'';await loadView();return {flush(){if(activeMount!==mountId)return Promise.resolve();if(viewKind==='write'&&identity&&state.draft&&hasDraftContent()&&fingerprint(state.draft)!==savedFingerprint)return saveDraft();return Promise.resolve();},dispose(){if(activeMount!==mountId)return;captureDraft();backupDraft();clearTimeout(saveTimer);clearTimeout(searchTimer);richController?.destroy();richController=null;readingController?.dispose();readingController=null;entityTrail=[];entityOrigin=null;host?.querySelectorAll('dialog[open]').forEach(d=>d.close());if(host===root){host=null;viewOptions=null;viewSerial++;root.classList.remove('article-page');}}};},renderHomeFeatured};
 })();
