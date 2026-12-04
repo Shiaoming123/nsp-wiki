@@ -549,7 +549,8 @@
   const PIXEL_IMAGES = '.item-art img,.category-symbol img,.detail-art img,.enemy-art img,.enemy-detail-art img,.home-quick a>img,.home-channel-art,.home-articles-symbol img'
   const PIXEL_BOXES = '.item-art,.category-symbol,.detail-art,.enemy-art,.enemy-detail-art,.home-articles-symbol'
   function pixelFit() {
-    const images = [...document.querySelectorAll(PIXEL_IMAGES)];
+    /* .terminal-item 的原生卡详情用百分比定位图标，写死像素尺寸会顶出卡框 */
+    const images = [...document.querySelectorAll(PIXEL_IMAGES)].filter(img => !img.closest('.terminal-item'));
     /* 自身盒子：先统一清掉上次写入的 inline 尺寸，才能量到 CSS 定义的当前断点尺寸 */
     for (const img of images) {
       if (!img.closest(PIXEL_BOXES)) { img.style.width = ''; img.style.height = ''; }

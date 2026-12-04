@@ -2,6 +2,7 @@
   'use strict';
   const author={name:'Futura花唯',url:'https://space.bilibili.com/25637137'};
   const entries=[
+    {enemyIds:['Samurai'],topic:'武士',bvid:'BV1xE1kzFEeb',title:'【查无此地 No Such Place】疑？武！武士这么癫吗？',seconds:62,cover:'https://i2.hdslb.com/bfs/archive/cb421490fa603f0eea5b453d4f41e5aef69ceebd.jpg'},
     {enemyIds:['Office_Fly'],topic:'牛虻',bvid:'BV1fsxv6AECB',title:'【查无此地 No Such Place】牛虻？分明是流氓嘛！',seconds:245,cover:'https://i2.hdslb.com/bfs/archive/810761a5356c3b839608158ae8257491db37195f.jpg'},
     {enemyIds:['ScientistArsonist'],topic:'纵火博士',bvid:'BV1krxs6rEcE',title:'【查无此地 No Such Place】十分热情的纵火博士',seconds:135,cover:'https://i2.hdslb.com/bfs/archive/102bdfe8b048e2ab55dc1b86f9f2e10b819bf6c2.jpg'},
     {enemyIds:['Office_Horse'],topic:'半马人',bvid:'BV1M4n56CEeq',title:'【查无此地 No Such Place】如何优雅而安全的揍马哥',seconds:123,cover:'https://i2.hdslb.com/bfs/archive/2eaa31b93c13d82db55bedf4d4b083a2533d26a3.jpg'},
