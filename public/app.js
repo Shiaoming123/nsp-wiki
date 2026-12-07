@@ -69,6 +69,13 @@
     badge.title = item.introducedIn + ' 新增物品';
     return badge;
   }
+  function sourceBadge(item) {
+    const tag = item.sourceTag;
+    if (!tag || !tag.label) return null;
+    const badge = el('span', `item-source-badge item-source-${tag.kind || 'unavailable'}`, tag.label);
+    badge.title = tag.note || '';
+    return badge;
+  }
   function openNewItems() {
     if (state.open && state.category === 'new') return;
     state.category = 'new';
@@ -143,6 +150,11 @@
       if (isNewItem(item)) {
         itemName.append(' ', newItemBadge(item));
         button.setAttribute('aria-label', button.getAttribute('aria-label') + '，本版新增');
+      }
+      const source = sourceBadge(item);
+      if (source) {
+        itemName.append(' ', source);
+        button.setAttribute('aria-label', button.getAttribute('aria-label') + '，' + item.sourceTag.label);
       }
       button.append(art(item.icon, 'item-art', '◇', '暂无原生图标'), itemName, el('span', 'item-type', item.subcategory || categoryName(item.category)));
       if (!['default','name'].includes(state.sort)) {
@@ -462,12 +474,15 @@
     const title = el('h2', '', item.name || item.subcategory || '物品'); title.id = titleId;
     const category = el('p', 'detail-tag', [categoryName(item.category), item.subcategory].filter(Boolean).join(' / '));
     if (isNewItem(item)) category.append(' ', newItemBadge(item));
+    const source = sourceBadge(item);
+    if (source) category.append(' ', source);
     heading.append(category, title);
     hero.append(art(item.icon, 'detail-art', '◇', '暂无原生图标'), heading);
     const body = el('div', 'detail-body'),summary=detailsOnly?body:el('div','item-detail-summary');
     if(detailsOnly)fragment.append(hero,body);
     else{const layout=el('div','item-detail-layout');summary.append(hero);layout.append(summary,body);fragment.append(layout);}
     if(item.description&&!item.archived)summary.append(el('p', 'description', item.description));
+    if(item.sourceTag?.note)summary.append(el('p', 'item-source-note', item.sourceTag.note));
     if (item.archived) {
       fragment.dataset.archived='true'; fragment.dataset.itemId=item.id;if(!exportOnly){window.ItemCommunity?.mount(fragment,item.id);window.WikiCardImage?.mount(fragment);}
       return fragment;

@@ -29,6 +29,32 @@ body[data-wiki-channel=library]:not(.seo-page)>main{max-width:1280px;padding-inl
   line-height: 1.4;
   vertical-align: .08em;
 }
+.item-source-badge {
+  display: inline-block;
+  padding: 0 var(--space-1);
+  border: 1px solid currentColor;
+  border-radius: var(--space-1);
+  background: var(--deep);
+  font-size: .75em;
+  font-weight: 700;
+  line-height: 1.4;
+  vertical-align: .08em;
+  white-space: nowrap;
+}
+.item-source-unavailable { color: var(--warning); }
+.item-source-unimplemented { color: var(--error-text); }
+.item-source-legacy { color: var(--muted); }
+.item-source-unverified-world { color: var(--accent); }
+.item-source-note {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--warning);
+  background: var(--deep);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
 
 .reference-card .item-art{height:112px;}
 .enemy-tools.reference-toolbar{display:grid;grid-template-columns:minmax(200px,1.2fr) repeat(3,minmax(0,1fr));gap:12px;}
