@@ -86,3 +86,24 @@ body[data-wiki-page=items] h2,body[data-wiki-page=workshop] h2,body[data-wiki-pa
 body[data-wiki-page=workshop] h2,body[data-wiki-page=tiers] h2,body[data-wiki-page=updates] h2{font-size:21px!important}
 body[data-wiki-page] :is(.secondary-button,.primary-button,label,select,.quest-back){font-size:14px!important}
 body[data-wiki-page=home] small{font-size:12px}
+
+/* Backpack title strips and recessed inventory slots share the map's native atlas. */
+.wiki-home .home-channel h2,.site-search-heading h2{
+  display:inline-flex;align-items:center;min-height:36px;max-width:100%;
+  border:solid transparent;border-width:0 16px;
+  border-image:url('/assets/ui-native/Backpack_Header.c0d9cff960bbecd03dd4.png') 0 14.5 0 16.5 fill / 0 16px;
+  color:var(--text);letter-spacing:.06em
+}
+body #item-page:has(#browser[hidden]) .category-symbol{
+  background-color:var(--deep);outline:1px solid var(--border);outline-offset:3px;
+  box-shadow:inset 0 0 12px var(--edge-dark)
+}
+body :is(.category,.item,.reference-card,.enemy-card,.npc-card,.recipe-card,.mechanic-card,.home-quick>a,.home-video-primary):focus-visible{
+  outline:var(--focus-width) solid var(--accent);outline-offset:2px;background-color:var(--selected)
+}
+body .handbook-tools-bar{border-top-color:var(--edge-light);box-shadow:var(--plate-shadow)}
+body .handbook-tools-bar:focus-within{border-color:var(--accent)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  html:not([data-motion-off]) .home-quick a>img{transition:transform var(--motion-normal) var(--motion-easing)}
+  html:not([data-motion-off]) .home-quick a:hover>img{transform:translateY(-3px)}
+}

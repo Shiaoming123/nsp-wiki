@@ -5,7 +5,7 @@
   let enabled=true,active=null,raf=0,button,sectionGesture=null;
   try{enabled=localStorage.getItem(key)!=='off';}catch{}
   function cancel(){if(raf)cancelAnimationFrame(raf);raf=0;active=null;sectionGesture=null;}
-  function draw(){if(button){button.textContent='柔和滚动：'+(enabled?'开':'关');button.setAttribute('aria-pressed',String(enabled));}}
+  function draw(){document.documentElement.toggleAttribute('data-motion-off',!enabled);if(button){button.textContent='柔和滚动：'+(enabled?'开':'关');button.setAttribute('aria-pressed',String(enabled));}}
   function setEnabled(value){enabled=!!value;cancel();try{localStorage.setItem(key,enabled?'on':'off');}catch{}draw();}
   function scroller(node){
     const modal=document.querySelector('dialog:modal');if(modal&&!modal.contains(node))return null;
@@ -76,7 +76,7 @@
   for(const name of['hashchange','popstate','pagehide','resize'])window.addEventListener(name,cancel);
   document.addEventListener('close',cancel,true);document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();});reduced.addEventListener('change',cancel);
   window.addEventListener('storage',event=>{if(event.key===key){enabled=event.newValue!=='off';cancel();draw();}});
-  function setup(){const footer=document.querySelector('footer');if(!footer)return;button=document.createElement('button');button.type='button';button.className='secondary-button scroll-motion-toggle';button.title='控制阅读减速与首页分区切换；触控与小滚动区保留原生';button.onclick=()=>setEnabled(!enabled);footer.append(button);draw();}
+  function setup(){const footer=document.querySelector('footer');if(!footer)return;button=document.createElement('button');button.type='button';button.className='secondary-button scroll-motion-toggle';button.title='控制阅读减速、首页景深与分区切换；触控与小滚动区保留原生';button.onclick=()=>setEnabled(!enabled);footer.append(button);draw();}
   window.WikiScrollMotion={cancel,setEnabled,get enabled(){return enabled;},get active(){return !!active;}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
 })();

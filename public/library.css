@@ -135,3 +135,25 @@ body[data-wiki-channel=library]:not(.seo-page)>main{max-width:1280px;padding-inl
 .card-export-content .enemy-video-expand,.card-export-content .enemy-video-collapse{display:none;}
 .enemy-video>.guide-note{margin:8px 0 12px;font-size:13px;}
 @media(max-width:600px){.enemy-video{padding-inline:12px;}.enemy-video>summary{align-items:start;gap:8px;}.enemy-video-expand,.enemy-video-collapse{font-size:12px;}}
+
+/* Keep search and the dependent region/timeline controls aligned at narrow widths. */
+.handbook-tools-bar:has(.enemy-tools){display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr)) minmax(0,1.25fr) auto;align-items:end}
+.handbook-tools-bar .enemy-tools .reference-field{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.handbook-tools-bar .enemy-tools :is(input,select){width:100%;min-width:0;margin:0}
+.handbook-tools-bar .enemy-reset:disabled{opacity:.55;cursor:default}
+@media(max-width:1100px){
+  .handbook-tools-bar:has(.enemy-tools){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .handbook-tools-bar .enemy-tools .reference-field:first-child{grid-column:1/-1}
+  .handbook-tools-bar .enemy-tools .reference-field:nth-child(4){grid-column:1/-1}
+  .handbook-tools-bar .enemy-reset{grid-column:1/-1}
+  .handbook-tools-bar .enemy-reset:disabled{display:none}
+}
+@media(max-width:1100px),(max-height:540px){
+  .handbook-tools:has(.enemy-tools){position:static}
+}
+@media(max-width:760px){
+  .handbook-tools-bar :is(input[type=search],select){font-size:16px}
+  .handbook-tools-bar .enemy-tools .reference-field span{font-size:13px}
+  .handbook-tools-bar .enemy-tools select{padding-inline:6px}
+  .handbook-tools-bar .enemy-tools .reference-field:first-child>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}

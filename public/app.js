@@ -557,7 +557,7 @@
   $('item-sort-direction').addEventListener('change', event => { state.direction=event.target.value;render(); });
   $('clear-filters').addEventListener('click', () => { state.query = ''; state.subcategory = ''; $('search').value = ''; $('subcategory').value = ''; render(); });
   document.querySelector('.brand').addEventListener('click', () => { state.open = false; state.category = 'all'; state.query = ''; state.subcategory = ''; $('search').value = ''; if (state.data) { refreshSubcategories(); render(); } closeDetail(); });
-  document.addEventListener('keydown', event => { if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) && !$('detail').open) { event.preventDefault(); (window.Guide?.focusSearch || (()=>$('search').focus()))(); } });
+  document.addEventListener('keydown', event => { if (event.key === '/' && !$('item-page').hidden && !event.defaultPrevented && !event.isComposing && !document.activeElement.isContentEditable && !event.ctrlKey && !event.metaKey && !event.altKey && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) && !document.querySelector('dialog[open]')) { event.preventDefault(); $('search').focus(); } });
   document.querySelector('.skip-link').addEventListener('click', event => { event.preventDefault(); $('main-content').focus(); $('main-content').scrollIntoView({block:'start'}); });
   window.addEventListener('hashchange', syncHash);
   /* 像素图整数倍缩放：9×9 这类素材按非整数倍拉伸会发糊 */

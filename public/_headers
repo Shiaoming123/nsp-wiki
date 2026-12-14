@@ -1,11 +1,11 @@
 # wiki-ui:cache
-/wiki-ui.40253c330bba9ddd72be.js
+/wiki-ui.0273fa73a06479bfa0c6.js
   Cache-Control: public, max-age=31536000, immutable
-/wiki-ui.241e73db7a528320b67e.css
+/wiki-ui.f8e69a138282f1c9df6e.css
   Cache-Control: public, max-age=31536000, immutable
-/community-ui.ec9318045f4a5f6831f2.js
+/community-ui.5852ef60176e9f8d6f3f.js
   Cache-Control: public, max-age=31536000, immutable
-/navigation-ui.31a70d1c41a53b9d92aa.js
+/navigation-ui.a6347bd3874dc947fead.js
   Cache-Control: public, max-age=31536000, immutable
 /workshop-ui.94aa9662c3e9404d0a0d.js
   Cache-Control: public, max-age=31536000, immutable

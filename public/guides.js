@@ -250,10 +250,18 @@
     filter('地图地区',[['all','全部地区'],...new Set(cache.enemies.enemies.flatMap(enemy=>enemy.regions||[]))].map(value=>Array.isArray(value)?value:[value,value]).concat([['unknown','地区未标注']]),enemyRegion,value=>{enemyRegion=value;enemyMap='all';renderEnemies();$('guide-root').querySelector('[aria-label="地图地区"]').focus({preventScroll:true});});
     const labels=Object.values(cache.enemies.mapLabels||{}).filter(map=>enemyRegion==='all'||map.region===enemyRegion);
     filter('地图与时间线',[['all','全部地图与时间线'],...labels.map(map=>[map.id,map.label]),['unknown','地图未标注']],enemyMap,value=>{enemyMap=value;drawEnemies();});
+    const reset=el('button','secondary-button enemy-reset','清除筛选');
+    reset.type='button';
+    reset.onclick=()=>{
+      enemyQuery='';enemyCategory=enemyRegion=enemyMap='all';renderEnemies();
+      root.querySelector('.enemy-tools input').focus({preventScroll:true});
+    };
+    tools.append(reset);
     root.append(tools);const count=el('p','result-count reference-count');count.id='enemy-count';count.setAttribute('role','status');const grid=el('div','enemy-grid reference-grid');grid.id='enemy-grid';root.append(count,grid);drawEnemies();
   }
   function drawEnemies(){
     const list=cache.enemies.enemies.filter(enemy=>(enemyCategory==='all'||enemy.category===enemyCategory)&&(enemyRegion==='all'||(enemyRegion==='unknown'?!enemy.regions?.length:enemy.regions?.includes(enemyRegion)))&&(enemyMap==='all'||(enemyMap==='unknown'?!enemy.mapIds?.length:enemy.mapIds?.includes(enemyMap)))&&`${enemy.name} ${(enemy.aliases||[]).join(' ')} ${enemy.description} ${enemyVariants.get(enemy.id)?.label||''} ${(enemyVariants.get(enemy.id)?.facts||[]).join(' ')}`.toLowerCase().includes(enemyQuery.toLowerCase().trim()));
+    $('guide-root').querySelector('.enemy-reset').disabled=!enemyQuery&&[enemyCategory,enemyRegion,enemyMap].every(v=>v==='all');
     $('enemy-count').textContent=`${list.length} / ${cache.enemies.enemies.length} 个敌怪与特殊对象`;$('enemy-grid').replaceChildren();
     if(!list.length)$('enemy-grid').append(el('p','empty','没有匹配对象。试试其他名称或分类。'));
     for(const enemy of list){const variant=enemyVariants.get(enemy.id);const card=link('',`#enemy/${encodeURIComponent(enemy.id)}`);card.className='enemy-card reference-card reference-enemy-card';if(enemy.image)card.append(window.Wiki.art(enemy.image,'enemy-art'));card.append(el('h2','',enemy.name));if(enemy.category&&enemy.category!=='暂未分类')card.append(el('p','muted',enemy.category));const locations=(enemy.mapLabels||[]).map(map=>map.label).filter(Boolean).join(' / ');if(locations)card.append(el('p','enemy-location',locations));if(variant){const info=el('div','enemy-variant');info.append(el('span','',variant.facts.join(' · ')));card.insertBefore(info,card.querySelector('.muted'));} $('enemy-grid').append(card);}

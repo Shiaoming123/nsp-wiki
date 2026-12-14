@@ -98,7 +98,7 @@
   }
   async function searchIndex(){
     if(!indexRequest)indexRequest=fetch('/data/search-index.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('搜索资料暂时无法读取');return r.json();}).then(data=>{
-      if(!Array.isArray(data)||data.length>5000||data.some(x=>typeof x.name!=='string'||typeof x.text!=='string'||!/^\/#(?:item|quest|enemy|npc|recipe|affix|maps|mechanic|items|quests|enemies|npcs|recipes|mirror|corruption|workshop|mechanics|loot|tiers|feedback|updates|traffic)(?:\/[^\s?#]+)*$/.test(x.route)))throw Error('搜索资料格式不正确');return data;
+      if(!Array.isArray(data)||data.length>5000||data.some(x=>typeof x.name!=='string'||typeof x.text!=='string'||x.route!=='/#articles'&&!/^\/#(?:item|quest|enemy|npc|recipe|affix|maps|mechanic|items|quests|enemies|npcs|recipes|mirror|corruption|workshop|mechanics|loot|tiers|feedback|updates|traffic)(?:\/[^\s?#]+)*$/.test(x.route)))throw Error('搜索资料格式不正确');return data;
     }).catch(error=>{indexRequest=null;throw error;});
     return indexRequest;
   }
@@ -116,12 +116,25 @@
       setState('loading');status.textContent='正在查找…';
       try{
         const index=await searchIndex();if(ticket!==serial||!surface.isConnected)return;
-        const words=q.split(/\s+/),found=index.filter(x=>(!scope.value||x.channel===scope.value)&&words.every(w=>x.text.includes(w))).sort((a,b)=>Number(b.name.toLocaleLowerCase().startsWith(q))-Number(a.name.toLocaleLowerCase().startsWith(q))||a.name.localeCompare(b.name,'zh-CN'));
+        const words=q.split(/\s+/),found=index.filter(x=>(!scope.value||x.channel===scope.value)&&words.every(w=>x.text.includes(w))).sort((a,b)=>Number(b.name.toLocaleLowerCase()===q)-Number(a.name.toLocaleLowerCase()===q)||Number(b.name.toLocaleLowerCase().startsWith(q))-Number(a.name.toLocaleLowerCase().startsWith(q))||a.name.localeCompare(b.name,'zh-CN'));
         const next=document.createDocumentFragment();for(const item of found.slice(0,24)){const a=make('a','site-search-result');a.href=item.route;a.append(make('strong','',item.name),make('small','',item.type));next.append(a);}results.replaceChildren(next);setState(found.length?'ready':'empty');
         status.textContent=found.length?`找到 ${found.length} 项${found.length>24?'，先显示前 24 项，可继续输入缩小范围':''}`:'没有找到，试试更短的名称或切换到全站。';
       }catch(error){if(ticket===serial&&surface.isConnected){results.replaceChildren();setState('error');status.textContent=error.message+'，请修改关键词或切换范围重试。';}}
     }
     input.addEventListener('input',()=>{clearTimeout(timer);serial++;if(!input.value.trim()){search();return;}setState('loading');status.textContent='正在查找…';timer=setTimeout(search,120);});scope.addEventListener('change',()=>{clearTimeout(timer);search();});
+    // Keep native links, including open-in-new-tab and the normal Tab order.
+    surface.addEventListener('keydown',event=>{
+      if(event.isComposing||event.defaultPrevented||event.altKey||event.metaKey||event.ctrlKey||event.shiftKey||results.inert)return;
+      const first=results.firstElementChild;
+      if(!first)return;
+      const row=event.target.closest('.site-search-result');
+      if(event.target!==input&&!row)return;
+      if(event.key==='Enter'&&!row){event.preventDefault();first.click();return;}
+      if(!['ArrowDown','ArrowUp'].includes(event.key))return;
+      event.preventDefault();
+      if(event.key==='ArrowDown')(row?.nextElementSibling||first).focus();
+      else (row?(row.previousElementSibling||input):results.lastElementChild).focus();
+    });
     return {input,scope};
   }
   function renderHome(root){
@@ -129,18 +142,60 @@
     const template=document.getElementById('home-template');
     root.replaceChildren(template?template.content.cloneNode(true):make('p','status error','首页暂时无法读取，请使用上方频道进入攻略。'));
     const surface=root.querySelector('[data-search-surface]');if(surface)installSearch(surface);
+    for(const img of root.querySelectorAll('.home-video-cover img[data-portrait]')){
+      img.addEventListener('error',()=>{
+        img.classList.add('cover-portrait');
+        img.alt='';
+        img.src=img.dataset.portrait;
+      },{once:true});
+    }
     const featured=root.querySelector('[data-home-featured]');
     if(featured){let tries=0;const mount=()=>{if(!featured.isConnected)return;if(window.WikiArticles?.renderHomeFeatured)return window.WikiArticles.renderHomeFeatured(featured);if(++tries<40)setTimeout(mount,50);};mount();}
   }
+  function installReadingTools(header){
+    if(!header||window.WIKI_STATIC_BUILD||!('IntersectionObserver' in window))return;
+    const jump=make('button','reading-jump secondary-button','↑ 返回上方');
+    jump.title='返回筛选栏或页首';jump.setAttribute('aria-label',jump.title);
+    jump.type='button';jump.hidden=true;
+    jump.onclick=()=>{
+      const bar=[...document.querySelectorAll('main .handbook-tools:not(.handbook-tools-in-dialog)')].find(n=>n.getClientRects().length);
+      const filter=bar&&bar.getBoundingClientRect().bottom<0?bar:null;
+      const target=filter||header;
+      if(filter)filter.tabIndex=-1;
+      (filter||header.querySelector('a')||header).focus({preventScroll:true});
+      target.scrollIntoView({block:'start',behavior:'instant'});
+    };
+    document.body.append(jump);
+    new IntersectionObserver(([entry])=>{
+      jump.hidden=entry.isIntersecting||entry.boundingClientRect.bottom>=0;
+    },{rootMargin:'280px 0px 0px'}).observe(header);
+  }
   function setup(){
     const header=document.querySelector('.site-header');
+    installReadingTools(header);
+    let closeMenu;
     if(header&&!header.querySelector('.mobile-menu-button')){
       const menu=make('button','mobile-menu-button secondary-button','菜单');menu.type='button';menu.setAttribute('aria-label','打开攻略菜单');menu.setAttribute('aria-expanded','false');
       const search=header.querySelector('.site-search-button');header.insertBefore(menu,search||null);
-      const closeMenu=()=>{document.body.classList.remove('mobile-menu-open');menu.setAttribute('aria-expanded','false');};
-      menu.onclick=()=>{const open=document.body.classList.toggle('mobile-menu-open');menu.setAttribute('aria-expanded',String(open));};
-      header.querySelectorAll('.channel-navigation a,.channel-links a').forEach(a=>a.addEventListener('click',closeMenu));
-      document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
+      const setMenu=open=>{
+        document.body.classList.toggle('mobile-menu-open',open);
+        menu.setAttribute('aria-expanded',String(open));
+        menu.textContent=open?'收起':'菜单';
+        menu.setAttribute('aria-label',open?'收起攻略菜单':'打开攻略菜单');
+        if(!open)for(const c of channels())c.open=false;
+      };
+      menu.onclick=()=>setMenu(!document.body.classList.contains('mobile-menu-open'));
+      closeMenu=()=>{if(document.body.classList.contains('mobile-menu-open'))setMenu(false);};
+      document.addEventListener('click',e=>{
+        if(!header.contains(e.target)||e.target.closest('a,[data-site-search]'))closeMenu();
+      });
+      window.addEventListener('hashchange',closeMenu);
+      matchMedia('(max-width:700px)').addEventListener('change',closeMenu);
+      document.addEventListener('keydown',e=>{
+        if(e.key==='Escape'&&document.body.classList.contains('mobile-menu-open')&&!document.querySelector('dialog[open]')){
+          closeMenu();menu.focus();
+        }
+      });
     }
     installDisclosure(document.getElementById('version-notes'));
     if(!window.WIKI_STATIC_BUILD&&document.body.classList.contains('seo-page'))enterPage('reading',document.querySelector('main>article'));
@@ -150,10 +205,10 @@
     const dialog=make('dialog','site-search-dialog');dialog.setAttribute('aria-labelledby','site-search-title');
     const heading=make('div','site-search-heading'),title=make('h2','','搜索攻略');title.id='site-search-title';
     const close=make('button','close-button','×');close.type='button';close.setAttribute('aria-label','关闭搜索');close.onclick=()=>closeDialog(dialog);heading.append(title,close);
-    const surface=make('div','home-search');surface.dataset.searchSurface='';const label=make('label','','名称或关键词'),input=make('input');input.id='site-search-input';input.type='search';input.placeholder='例如：魔法帽、防御';label.htmlFor=input.id;
+    const surface=make('div','home-search');surface.dataset.searchSurface='';const label=make('label','','名称或关键词'),input=make('input');input.id='site-search-input';input.type='search';input.placeholder='例如：绷带、防御';label.htmlFor=input.id;
     const status=make('p','guide-note');status.setAttribute('role','status');const results=make('div','site-search-results');surface.append(label,input,status,results);dialog.append(heading,surface);document.body.append(dialog);
     const search=installSearch(surface);let trigger;
-    const open=event=>{cancelDialogClose(dialog);trigger=event?.currentTarget||document.activeElement;search.scope.value=document.body.dataset.wikiChannel||'';search.scope.dispatchEvent(new Event('change'));if(!dialog.open)dialog.showModal();search.input.focus();};
+    const open=event=>{closeMenu?.();cancelDialogClose(dialog);trigger=event?.currentTarget||document.activeElement;search.scope.value=document.body.dataset.wikiChannel||'';search.scope.dispatchEvent(new Event('change'));if(!dialog.open)dialog.showModal();search.input.focus();};
     for(const b of document.querySelectorAll('[data-site-search]')){b.hidden=false;b.onclick=open;}
     dialog.addEventListener('close',()=>{if(!dialog.open&&trigger?.isConnected)trigger.focus({preventScroll:true});});
     dialog.addEventListener('cancel',event=>{event.preventDefault();closeDialog(dialog);});
@@ -161,7 +216,7 @@
     dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeDialog(dialog);}});
     window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close();});
     results.addEventListener('click',event=>{if(event.target.closest('a'))dialog.close();});
-    document.addEventListener('keydown',event=>{if(event.key==='/'&&!event.defaultPrevented&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&!document.querySelector('dialog[open]')){event.preventDefault();open();}});
+    document.addEventListener('keydown',event=>{if(event.key==='/'&&document.getElementById('item-page')?.hidden!==false&&!event.isComposing&&!document.activeElement.isContentEditable&&!event.defaultPrevented&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&!document.querySelector('dialog[open]')){event.preventDefault();open();}});
     const aliases={item:'items',quest:'quests',enemy:'enemies',npc:'npcs',recipe:'recipes',affix:'corruption',mechanic:'mechanics',history:'updates',article:'articles',write:'articles','article-preview':'articles'};
     const section=location.pathname==='/'?(location.hash.slice(1).split('/')[0]||'home'):location.pathname.split('/')[1];sync(aliases[section]||section);if(section==='home'&&document.getElementById('guide-root')){document.getElementById('guide-root').hidden=false;document.getElementById('item-page').hidden=true;renderHome(document.getElementById('guide-root'));}
   }

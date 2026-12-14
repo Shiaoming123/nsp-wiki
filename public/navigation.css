@@ -95,3 +95,37 @@ body[data-wiki-page=maps] #guide-root{padding:0;margin:0;}
  .nav-channel[open] .channel-menu,.site-search-results:not(:empty),:is(.site-search-dialog,#detail)[open],:is(.site-search-dialog,#detail)[open]::backdrop,.notice-disclosure[open]>.notice-body{animation:none;}
  .channel-navigation *,.site-search-dialog *{scroll-behavior:auto;transition:none;}
 }
+
+/* Persistent location and focus cues on app and reading routes. */
+.site-header .channel-links a[aria-current=page],.channel-menu a[aria-current=page]{color:var(--text);background:var(--selected);box-shadow:inset 0 -2px var(--accent)}
+.site-header .nav-channel[open] summary::after{content:'⌃'}
+.site-header .channel-menu{max-height:min(65dvh,520px);overflow-y:auto;overscroll-behavior:contain}
+.home-search .site-search-result:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.site-search-results{scroll-padding:8px}
+.site-header :is(a,summary,button):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media(min-width:1100px) and (pointer:fine){
+  body:not(:has(#item-page:not([hidden]))) .site-header .site-search-button::after{content:'/';margin-left:12px;border:1px solid var(--edge-light);padding:1px 6px;border-radius:var(--radius-terminal);color:var(--muted)}
+}
+@media(max-width:700px){
+  body.mobile-menu-open .site-header .channel-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;overflow:visible}
+  body.mobile-menu-open .site-header .nav-channel:not([open]) .channel-menu{display:none}
+  body.mobile-menu-open .site-header .channel-links:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.mobile-menu-open .site-header:has(.nav-channel[open]) .channel-links,body.mobile-menu-open .site-header .channel-links[hidden]{display:none!important}
+  body.mobile-menu-open .site-header .nav-channel>summary{justify-content:space-between;padding:10px 12px;font-size:15px}
+  body.mobile-menu-open .site-header .nav-channel>summary::after{position:static;transform:none}
+  body.mobile-menu-open .site-header .nav-channel[open]>summary{background:var(--selected)}
+  body.mobile-menu-open .site-header{overscroll-behavior:contain}
+  body.mobile-menu-open .channel-menu a{padding:10px 8px}
+  .site-search-dialog .home-search input{font-size:16px}
+}
+
+.reading-jump.secondary-button{position:fixed;z-index:9;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));min-height:44px;background:var(--deep);border:1px solid var(--edge-light);color:var(--text);box-shadow:var(--elevation-overlay)}
+.reading-jump[hidden],body:is(.mobile-menu-open,[data-wiki-page=maps],[data-wiki-page=quests],[data-wiki-page=workshop],[data-wiki-page=tiers],[data-wiki-page=articles]):not(.seo-page) .reading-jump,body:has(dialog[open]) .reading-jump{display:none}
+@supports (animation-timeline:scroll()){
+  @media(prefers-reduced-motion:no-preference){
+    html:not([data-motion-off]) body:is(.seo-page,[data-wiki-channel=library],[data-wiki-page=home],[data-wiki-page=mechanics],[data-wiki-page=updates]):not([data-wiki-page=maps])::before{
+      content:"";position:fixed;z-index:10;pointer-events:none;inset:0 0 auto;height:3px;background:var(--accent);transform-origin:left;transform:scaleX(0);animation:reading-position linear both;animation-timeline:scroll(root)
+    }
+  }
+}
+@keyframes reading-position{from{transform:scaleX(0)}to{transform:scaleX(1)}}
