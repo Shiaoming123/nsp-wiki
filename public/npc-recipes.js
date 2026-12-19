@@ -146,6 +146,7 @@
     }
   }
   function showRecipe(body, recipe, data) {
+    if(recipe.availability)body.append(el('span','item-source-badge',recipe.availability));
     body.append(el('p', 'description', recipe.description));
     if (recipe.station) body.append(el('p', 'recipe-station', recipe.station.label));
     if (recipe.inputs.length) {
@@ -251,7 +252,7 @@
       }
       station.value = s.station; station.onchange = () => { s.station = station.value; draw(); };
     } else {
-      for (const c of [{id:'all',name:'全部'},{id:'actor',name:'场景角色'},{id:'contact',name:'远程联络'},{id:'pending-entry',name:'角色资料'}]) {
+      for (const c of [{id:'all',name:'全部'},{id:'actor',name:'场景角色'},{id:'contact',name:'远程联络'},{id:'pending-entry',name:'角色资料与附录'}]) {
         const b = el('button', '', c.name); b.type = 'button'; b.dataset.category = c.id;
         b.onclick = () => { s.category = c.id; draw(); }; categories.append(b);
       }
@@ -268,7 +269,7 @@
     function draw() {
       grid.replaceChildren(); const needle = s.query.trim().toLocaleLowerCase();
       const rows = data[kind].filter(r => (kind === 'recipes' ? (s.category === 'all' || r.kind === s.category) && (s.station === 'all' || r.station?.label === s.station) :
-        (s.category === 'all' || s.category === 'pending-entry' && r.status === 'pending-entry' || s.category === r.kind && r.status !== 'pending-entry') && (s.station === 'all' || r.locations.some(l => l.label === s.station))) &&
+        (s.category === 'all' && !r.appendix || s.category === 'pending-entry' && r.status === 'pending-entry' || s.category === r.kind && r.status !== 'pending-entry') && (s.station === 'all' || r.locations.some(l => l.label === s.station))) &&
         (!needle || (kind === 'npcs' ? [r.name, r.role, r.description, ...r.locations.map(x => x.label), ...r.services.map(x => x.name)] : [r.name, r.description, r.station?.label, ...r.inputs.map(x => x.name), ...r.outputs.map(x => x.name), ...r.requirements.map(x => x.text), ...r.unlock.map(x => x.name)]).join(' ').toLocaleLowerCase().includes(needle)));
       categories.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.category === s.category)));
       count.textContent = `${rows.length} / ${data[kind].length} ${kind === 'npcs' ? '位角色' : '项配方'}`;
@@ -277,8 +278,8 @@
         if (kind === 'npcs' && r.image) { const img = el('img'); img.src = '/' + r.image; img.alt = r.name; img.width = 200; img.height = 240; img.loading = 'lazy'; img.decoding = 'async'; card.append(img); }
         if (kind === 'npcs' && !r.image) card.classList.add('npc-card-text');
         const content = el('div'); content.append(el('p', 'detail-tag', kind === 'npcs' ? r.role : data.categories.find(c => c.id === r.kind).name), el('h2', '', r.name));
+        if(r.availability)content.append(el('span','item-source-badge',r.availability));
         if (kind === 'npcs') {
-          if(r.availability)content.append(el('span','item-source-badge',r.availability));
           const location = r.kind === 'contact' ? '终端联络' : r.locations.map(l => l.label).join('、');
           if (location) content.append(el('p', '', location));
           if (r.services.length) content.append(el('p', 'guide-note', r.services.map(x => x.name).join(' · ')));
@@ -327,7 +328,7 @@
       for (const r of recipes.recipes) {
         const use = r.inputs.some(i => i.itemId === item.id), make = r.outputs.some(i => i.itemId === item.id);
         const gear = r.requirements.some(i => i.itemId === item.id);
-        if (use || make || gear) related.push({kind: 'recipes', row: r, label: (make ? '产出' : use ? '材料' : '研究设备') + ' · ' + r.name});
+        if (use || make || gear) related.push({kind: 'recipes', row: r, label: (make ? '产出' : use ? '材料' : '研究设备') + ' · ' + r.name + (r.availability?' · '+r.availability:'')});
       }
       if (related.length) {
         const section = el('section', 'npc-recipe-related reference-related'); section.append(el('h3', 'detail-section-title', '商人与配方'));

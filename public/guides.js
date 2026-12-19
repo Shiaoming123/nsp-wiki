@@ -73,7 +73,7 @@
   function indexQuests(){
     const d=cache.quests;if(questIndex?.data===d)return questIndex;
     const byId=new Map(d.missions.map(m=>[m.id,m])),incoming=new Map(),outgoing=new Map(),search=new Map();
-    d.missions.forEach(m=>{incoming.set(m.id,[]);outgoing.set(m.id,[]);search.set(m.id,`${m.name} ${m.id} ${m.description} ${m.requirements.map(r=>r.nameZh).join(' ')} ${(m.triggers||[]).map(t=>t.name||'').join(' ')}`.toLowerCase());});
+    d.missions.forEach(m=>{incoming.set(m.id,[]);outgoing.set(m.id,[]);search.set(m.id,`${m.name} ${m.id} ${m.description} ${m.requirements.map(r=>r.nameZh).join(' ')} ${m.reward.flatMap(r=>(r.candidates||[]).map(c=>c.name)).join(' ')} ${(m.triggers||[]).map(t=>t.name||'').join(' ')}`.toLowerCase());});
     d.edges.forEach(e=>{if(!incoming.has(e.to)||!outgoing.has(e.from))throw Error('任务关系引用缺失');incoming.get(e.to).push(e);outgoing.get(e.from).push(e);});
     const mainNodes=new Set(d.mainRoute?.nodeIds||[]),edgeRoutes=new Map((d.edgeRoutes||[]).map(e=>[e.from+'|'+e.to,e.laneY]));
     const groups=d.layoutGroups||[],groupById=new Map(groups.flatMap(g=>g.members.map(id=>[id,g.id])));
@@ -243,10 +243,10 @@
   }
   function renderEnemies(){enemyVariants=window.EnemyVariants.summarize(cache.enemies.enemies);
     const root=$('guide-root'),head=intro('敌怪图鉴','按敌怪类型、地区和地图时间线查找。');head.classList.add('reference-heading');root.replaceChildren(head);
-    root.append(el('p','guide-note','0.7.2 核对了敌怪配置表。现有出没、装备与掉落预估沿用原核验版本。'));
+    root.append(el('p','guide-note','找不到临时变体或未开放角色？在「敌怪类型」中选择「资料附录」查看。'));
     const tools=el('div','guide-tools enemy-tools reference-toolbar'),search=toolbar('搜索敌怪名称或特点',enemyQuery,event=>{enemyQuery=event.target.value;drawEnemies();}),searchLabel=el('label','reference-field');searchLabel.append(el('span','','名称或特点'),search);tools.append(searchLabel);
     function filter(label,entries,value,change){const select=el('select');select.setAttribute('aria-label',label);for(const [id,name] of entries){const option=el('option','',name);option.value=id;select.append(option);}select.value=value;select.onchange=()=>change(select.value);const field=el('label','reference-field');field.append(el('span','',label),select);tools.append(field);return select;}
-    filter('敌怪类型',[['all','全部类型'],...['普通怪物','首领敌人','动物','特殊对象','暂未分类'].map(name=>[name,name])],enemyCategory,value=>{enemyCategory=value;drawEnemies();});
+    filter('敌怪类型',[['all','常规图鉴'],['appendix','资料附录'],...['普通怪物','首领敌人','动物','特殊对象','暂未分类'].map(name=>[name,name])],enemyCategory,value=>{enemyCategory=value;drawEnemies();});
     filter('地图地区',[['all','全部地区'],...new Set(cache.enemies.enemies.flatMap(enemy=>enemy.regions||[]))].map(value=>Array.isArray(value)?value:[value,value]).concat([['unknown','地区未标注']]),enemyRegion,value=>{enemyRegion=value;enemyMap='all';renderEnemies();$('guide-root').querySelector('[aria-label="地图地区"]').focus({preventScroll:true});});
     const labels=Object.values(cache.enemies.mapLabels||{}).filter(map=>enemyRegion==='all'||map.region===enemyRegion);
     filter('地图与时间线',[['all','全部地图与时间线'],...labels.map(map=>[map.id,map.label]),['unknown','地图未标注']],enemyMap,value=>{enemyMap=value;drawEnemies();});
@@ -260,9 +260,9 @@
     root.append(tools);const count=el('p','result-count reference-count');count.id='enemy-count';count.setAttribute('role','status');const grid=el('div','enemy-grid reference-grid');grid.id='enemy-grid';root.append(count,grid);drawEnemies();
   }
   function drawEnemies(){
-    const list=cache.enemies.enemies.filter(enemy=>(enemyCategory==='all'||enemy.category===enemyCategory)&&(enemyRegion==='all'||(enemyRegion==='unknown'?!enemy.regions?.length:enemy.regions?.includes(enemyRegion)))&&(enemyMap==='all'||(enemyMap==='unknown'?!enemy.mapIds?.length:enemy.mapIds?.includes(enemyMap)))&&`${enemy.name} ${(enemy.aliases||[]).join(' ')} ${enemy.description} ${enemyVariants.get(enemy.id)?.label||''} ${(enemyVariants.get(enemy.id)?.facts||[]).join(' ')}`.toLowerCase().includes(enemyQuery.toLowerCase().trim()));
+    const pool=cache.enemies.enemies.filter(enemy=>Boolean(enemy.appendix)===(enemyCategory==='appendix'));const list=pool.filter(enemy=>(enemyCategory==='all'||enemyCategory==='appendix'||enemy.category===enemyCategory)&&(enemyRegion==='all'||(enemyRegion==='unknown'?!enemy.regions?.length:enemy.regions?.includes(enemyRegion)))&&(enemyMap==='all'||(enemyMap==='unknown'?!enemy.mapIds?.length:enemy.mapIds?.includes(enemyMap)))&&`${enemy.name} ${(enemy.aliases||[]).join(' ')} ${enemy.description} ${enemyVariants.get(enemy.id)?.label||''} ${(enemyVariants.get(enemy.id)?.facts||[]).join(' ')}`.toLowerCase().includes(enemyQuery.toLowerCase().trim()));
     $('guide-root').querySelector('.enemy-reset').disabled=!enemyQuery&&[enemyCategory,enemyRegion,enemyMap].every(v=>v==='all');
-    $('enemy-count').textContent=`${list.length} / ${cache.enemies.enemies.length} 个敌怪与特殊对象`;$('enemy-grid').replaceChildren();
+    $('enemy-count').textContent=`${list.length} / ${pool.length} 个敌怪与特殊对象`;$('enemy-grid').replaceChildren();
     if(!list.length)$('enemy-grid').append(el('p','empty','没有匹配对象。试试其他名称或分类。'));
     for(const enemy of list){const variant=enemyVariants.get(enemy.id);const card=link('',`#enemy/${encodeURIComponent(enemy.id)}`);card.className='enemy-card reference-card reference-enemy-card';if(enemy.image)card.append(window.Wiki.art(enemy.image,'enemy-art'));card.append(el('h2','',enemy.name));if(enemy.availability)card.append(el('span','item-source-badge',enemy.availability));if(enemy.category&&enemy.category!=='暂未分类')card.append(el('p','muted',enemy.category));const locations=(enemy.mapLabels||[]).map(map=>map.label).filter(Boolean).join(' / ');if(locations)card.append(el('p','enemy-location',locations));if(variant){const info=el('div','enemy-variant');info.append(el('span','',variant.facts.join(' · ')));card.insertBefore(info,card.querySelector('.muted'));} $('enemy-grid').append(card);}
   }
@@ -270,6 +270,14 @@
     selectedEnemy=e.id;const body=detail(e.name,'敌怪图鉴','enemy:'+e.id);body.classList.add('reference-detail');document.title=`${e.name} | 查无此地敌怪图鉴`;
     const head=el('div','reference-heading reference-detail-heading');head.append(...body.childNodes);body.append(head);
     if(e.availability)body.append(el('p','item-source-note',e.availability==='不可击杀'?'不可击杀 · 常规游玩中无法击杀，生命值仅为配置数值。':e.availability==='仅见于未实装地图配置'?'仅在未实装的森林 1951 战场配置中列为候选，其他出没方式待核实。':e.availability));
+    if(e.relatedVariants?.length){
+      const links=el('div','related-links');
+      for(const id of e.relatedVariants){
+        const target=cache.enemies.enemies.find(row=>row.id===id);
+        if(target)links.append(link([target.name,...(enemyVariants.get(id)?.facts||[])].join(' · '),'#enemy/'+encodeURIComponent(id)));
+      }
+      body.append(el('h3','detail-section-title','当前地图中的同队成员'),links);
+    }
     if(e.category&&e.category!=='暂未分类')body.append(el('p','detail-tag',e.category));if(e.description)body.append(el('p','description',e.description));
     const profile=el('section',e.image?'enemy-profile':'enemy-profile enemy-profile-no-art'),stats=el('div','enemy-profile-stats');if(e.image)profile.append(window.Wiki.art(e.image,'enemy-detail-art'));heading(stats,'基础属性');enemyProtection(stats,e);profile.append(stats);body.append(profile);
     const article=link('打开完整攻略页','/enemies/'+encodeURIComponent(e.id)+'/');article.className='static-guide-link';const guideActions=el('div','reference-actions');guideActions.append(article);head.append(guideActions);

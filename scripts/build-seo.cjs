@@ -98,7 +98,7 @@ function indexRecords(records,kind,type,name='name'){
     if(!r[name])continue;
     const section={item:'items',quest:'quests',enemy:'enemies',npc:'npcs',recipe:'recipes',affix:'corruption',mechanic:'mechanics'}[kind]||kind;
     const channel=WikiNav.data.channels.find(c=>c.sections.some(s=>s.id===section));
-    const badge=r.availability||r.sourceTag?.label;
+    const badge=r.appendix?'资料附录 · '+r.availability:r.availability||r.sourceTag?.label;
     searchIndex.push({name:plain(r[name]),text:plain([r[name],badge||'',r.summary||'',r.subcategory||'',newItems.includes(r)?'NEW 本版新增':'',...(r.aliases||[])].join(' ')).toLocaleLowerCase(),type:[type,kind==='item'&&r.subcategory,newItems.includes(r)&&'NEW',badge].filter(Boolean).join(' · '),channel:channel?.id||'',route:'/#'+kind+'/'+encodeURIComponent(r.id)});
   }
 }
@@ -151,6 +151,13 @@ function write(url, title, description, body, section = '', image = '', noindex 
   if(!noindex) pages.push({url,title,description,filename:path.relative(ROOT,filename).replace(/\\/g,'/')});
 }
 function listing(records, kind) {
+  if(records.some(r=>r.appendix)){
+    const extra=records.filter(r=>r.appendix);
+    return listing(records.filter(r=>!r.appendix),kind)+'<details><summary>资料附录（'+extra.length+'）</summary>'+listingRows(extra,kind)+'</details>';
+  }
+  return listingRows(records,kind);
+}
+function listingRows(records,kind){
   return `<ul class="reading-list">${records.map(r=>`<li>${r.icon||r.image?`<img src="/${esc(r.icon||r.image)}" alt="${esc(plain(r.name||r.title||r.subcategory||'物品'))}" width="48" height="48" loading="lazy" decoding="async">`:''}${link(route(kind,r.id),(r.name||r.title||r.subcategory||'物品')+(kind==='enemies'&&enemyVariants.has(r.id)?' · '+enemyVariants.get(r.id).facts.join(' · '):''))}${r.availability||r.sourceTag?.label?' <span class="item-source-badge">'+esc(r.availability||r.sourceTag.label)+'</span>':''}${kind==='items'&&newItems.includes(r)?' <span class="item-new-badge">NEW</span>':''}</li>`).join('')}</ul>`;
 }
 function intro(title, copy, hash) {return `<h1>${esc(title)}</h1><p class="description">${esc(copy)}</p><p>${link('/'+hash,'进入交互页面')}</p>`;}
