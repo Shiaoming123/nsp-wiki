@@ -21,7 +21,8 @@
   },
   {
     "id": "Origin00_1951",
-    "title": "森林地区 · 时间线 1951",
+    "title": "未实装 · 森林地区 · 时间线 1951",
+    "availability": "未实装",
     "manifest": "maps/Origin00_1951/manifest.json.gz",
     "dataBuild": "25989531",
     "updateWarning": "底图与资源点沿用既有测绘，资源点位的核对版本为 Build 26240042。",

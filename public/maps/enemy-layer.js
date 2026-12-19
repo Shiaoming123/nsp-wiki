@@ -84,6 +84,7 @@ export function mountEnemyLayer({host,stage,dialog,signal,onInvalidate,onOpen,on
   const selectedEntry=()=>entries().find(e=>e.id===selected);
   const scenarioEnabled=()=>enabled&&(selectedEntry()?.role==='support'?active.has('reinforce'):active.has('rules')&&Boolean(data?.maps[mapId]?.roaming));
   function stopPlacing(){placing=false;place.setAttribute('aria-pressed','false');}
+  const caption=e=>e.enemies.some(n=>['SunMonster','MoonMonster'].includes(n.id))?e.title+' · 不可击杀':e.title;
   const matches=e=>(!query||[e.title,e.groupLabel,...e.enemies.map(n=>n.name)].filter(Boolean).join(' ').toLocaleLowerCase().includes(query.toLocaleLowerCase()));
   const inBounds=e=>!bounds||(e.polygon?Math.max(...e.polygon.map(p=>p[0]))>=bounds.min[0]&&Math.min(...e.polygon.map(p=>p[0]))<=bounds.max[0]&&Math.max(...e.polygon.map(p=>p[2]))>=bounds.min[2]&&Math.min(...e.polygon.map(p=>p[2]))<=bounds.max[2]:e.position[0]>=bounds.min[0]&&e.position[0]<=bounds.max[0]&&e.position[2]>=bounds.min[2]&&e.position[2]<=bounds.max[2]);
   const filtered=()=>entries().filter(e=>active.has(e.kind)&&matches(e)&&inBounds(e));
@@ -106,7 +107,7 @@ export function mountEnemyLayer({host,stage,dialog,signal,onInvalidate,onOpen,on
   }
   function renderDetail(){
     detail.replaceChildren();const entry=selectedEntry();detail.hidden=!entry;if(!entry)return;
-    const title=node('h3',entry.title),meta=node('p',`${kinds[entry.kind]} · X ${entry.position[0].toFixed(1)} / Z ${entry.position[2].toFixed(1)}`);detail.append(title,meta);if(entry.groupLabel)detail.append(node('p',entry.groupLabel));
+    const title=node('h3',caption(entry)),meta=node('p',`${kinds[entry.kind]} · X ${entry.position[0].toFixed(1)} / Z ${entry.position[2].toFixed(1)}`);detail.append(title,meta);if(entry.groupLabel)detail.append(node('p',entry.groupLabel));
     const focus=node('button','定位此处');focus.type='button';listenOnce(focus,'click',()=>onFocus(entry));detail.append(focus);appendFields(detail,entry.fields);
     appendCandidates(detail,entry.enemies);
   }
@@ -125,7 +126,7 @@ export function mountEnemyLayer({host,stage,dialog,signal,onInvalidate,onOpen,on
     if(error){feedback.append(node('span',error));const retry=node('button','重试');retry.type='button';listenOnce(retry,'click',load);feedback.append(retry);return;}
     heading.textContent=`敌怪 · ${current.length}`;
     if(!current.length)feedback.textContent=data?'当前地图或筛选下没有对应标注。':'';
-    for(const e of current){const button=node('button');button.type='button';button.dataset.enemyId=e.id;button.setAttribute('aria-pressed',String(e.id===selected));const title=node('span',e.title),sub=node('small',e.role==='support'?'支援方向 · 首波5 / 后续'+e.interval:e.active===false?'配置参考 · 默认未启用':e.groupLabel||kinds[e.kind]);button.append(title,sub);listenOnce(button,'click',()=>showEntry(e.id,true));list.append(button);}
+    for(const e of current){const button=node('button');button.type='button';button.dataset.enemyId=e.id;button.setAttribute('aria-pressed',String(e.id===selected));const title=node('span',caption(e)),sub=node('small',e.role==='support'?'支援方向 · 首波5 / 后续'+e.interval:e.active===false?'配置参考 · 默认未启用':e.groupLabel||kinds[e.kind]);button.append(title,sub);listenOnce(button,'click',()=>showEntry(e.id,true));list.append(button);}
     const roam=data?.maps[mapId]?.roaming;
     if(roam){const summary=node('details','','wm-enemy-roaming');summary.append(node('summary','本图游荡生成规则'));appendFields(summary,roam.fields);summary.append(node('p','百分比为选定有效位置后的一次池抽取占比，不是每局遇敌率；等级不符或空分支不重新分配概率。'));appendCandidates(summary,roam.enemies,roam.rainEnemies?'普通天气候选':'游荡候选');if(roam.rainEnemies)appendCandidates(summary,roam.rainEnemies,'雨天候选');list.prepend(summary);}
     renderDetail();renderScenario();
@@ -163,7 +164,7 @@ export function mountEnemyLayer({host,stage,dialog,signal,onInvalidate,onOpen,on
       if(!precise){ctx.globalAlpha=e.active===false?.35:e.kind==='birth'?.35:.6;ctx.fillStyle=e.kind==='birth'?colors.rules:colors[e.kind];ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.75;}
       ctx.beginPath();if(e.role==='support'){ctx.moveTo(x,y-r);ctx.lineTo(x+r,y+r);ctx.lineTo(x-r,y+r);ctx.closePath();}else if(e.kind==='rules')ctx.rect(x-r,y-r,2*r,2*r);else ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();
       if(group.length>1&&precise){ctx.fillStyle=colors[e.kind];ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(group.length),x,y);}
-      if(e.id===selected){ctx.fillStyle=style.getPropertyValue('--text').trim();ctx.textAlign='left';ctx.fillText(e.title,x+14,y-12);}
+      if(e.id===selected){ctx.fillStyle=style.getPropertyValue('--text').trim();ctx.textAlign='left';ctx.fillText(caption(e),x+14,y-12);}
       drawn.push({entries:group.map(g=>g.e),point:[x,y],r:15});
     }
     ctx.globalAlpha=1;
@@ -185,7 +186,7 @@ export function mountEnemyLayer({host,stage,dialog,signal,onInvalidate,onOpen,on
   function selectHit(hit){
     if(hit.entries.length===1){showEntry(hit.entries[0].id);return;}
     setOpen(true,false);selected=null;renderDetail();list.replaceChildren();feedback.textContent=`此处聚合${hit.entries.length}项，选择一项查看详情。`;
-    for(const e of hit.entries){const button=node('button',e.title);button.type='button';listenOnce(button,'click',()=>showEntry(e.id,true));list.append(button);}
+    for(const e of hit.entries){const button=node('button',caption(e));button.type='button';listenOnce(button,'click',()=>showEntry(e.id,true));list.append(button);}
     if(list.firstElementChild)focusContent(list.firstElementChild);
   }
   return {toggle:()=>setOpen(!open),setOpen,syncContainer,draw,getDensity,hit,selectHit,

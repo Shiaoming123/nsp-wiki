@@ -66,6 +66,7 @@
     }
     const overview = el('div'); overview.append(el('p', 'detail-tag', npc.role));
     const description = npc.description === '通过通讯／任务界面联系，不对应地图中的固定角色。' ? '通过通讯／任务界面联系。' : npc.description;
+    if(npc.availability)overview.append(el('span','item-source-badge',npc.availability));
     if (description && description !== '入口待核实。') overview.append(el('p', 'description', description));
     for (const service of npc.services) overview.append(el('h3', '', service.name), el('p', '', service.description));
     hero.append(overview); body.append(hero);
@@ -277,6 +278,7 @@
         if (kind === 'npcs' && !r.image) card.classList.add('npc-card-text');
         const content = el('div'); content.append(el('p', 'detail-tag', kind === 'npcs' ? r.role : data.categories.find(c => c.id === r.kind).name), el('h2', '', r.name));
         if (kind === 'npcs') {
+          if(r.availability)content.append(el('span','item-source-badge',r.availability));
           const location = r.kind === 'contact' ? '终端联络' : r.locations.map(l => l.label).join('、');
           if (location) content.append(el('p', '', location));
           if (r.services.length) content.append(el('p', 'guide-note', r.services.map(x => x.name).join(' · ')));

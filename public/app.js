@@ -374,7 +374,7 @@
       section.replaceChildren();
       readItemMapLocations().then(data=>{
         const refs=Object.hasOwn(data.items,itemId)?data.items[itemId]:[];
-        const points=refs.map(index=>data.points[index]).filter(Boolean);
+        const points=refs.map(index=>data.points[index]).filter(p=>p&&p.mapId!=='Origin00_1951');
         renderItemMapLocations(section,points);
         body.dataset.mapLocations='ready';
       }).catch(()=>{
@@ -389,7 +389,7 @@
   }
 
   function acquisitionList(entries) {
-    entries=entries.filter(entry=>entry.kind!=='unknown'&&!String(entry.kind||'').includes('unverified'));
+    entries=entries.filter(entry=>!entry.unavailableMap&&entry.kind!=='unknown'&&!String(entry.kind||'').includes('unverified'));
     const estimatedDetails = {
       '原生随身物资组候选；容量、自动装配、使用及死亡溢出会影响可搜取内容。': '',
       '此地图的搜索点配置包含该候选；生成、容器容量和实际搜索结果可能改变内容。': '',
