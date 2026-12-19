@@ -1,10 +1,612 @@
 {
   "schemaVersion": 1,
   "currentInstallation": {
-    "buildId": "26916298",
-    "note": "已按 0.7.2-4 校对本次变动的基础价格、装备模式、腐化词条、原生计算和任务邮件。各栏目保留各自核验版本。"
+    "buildId": "26969493",
+    "note": "本次核对了物品来源、地图放置与任务条件。其他栏目以各自标注的版本为准。"
   },
   "records": [
+    {
+      "id": "wiki-20261219-log",
+      "kind": "wiki",
+      "date": "2026-12-19",
+      "version": "20261219-log",
+      "title": "更新档案补全与分类",
+      "publication": "主站版本 20261219-log",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "分开查看游戏公告和 Wiki 更新，按模块回溯改动，直接打开相关攻略。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "wiki",
+          "title": "补齐历史记录",
+          "after": "首页分别列出最新站点更新与官方消息。开发计划单独标识，避免和已发布补丁混淆。",
+          "links": [
+            {
+              "label": "上次图鉴更新",
+              "route": "#updates/wiki-20261219-routes/all/all"
+            },
+            {
+              "label": "图文攻略",
+              "route": "#articles"
+            }
+          ]
+        },
+        {
+          "module": "wiki",
+          "title": "发布前检查",
+          "after": "新版本必须包含对应的 Wiki 更新记录，首页和阅读页同步后才能打包。",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261219-routes",
+      "kind": "wiki",
+      "date": "2026-12-19",
+      "version": "20261219-routes",
+      "title": "图鉴附录、商店奖励与获取路线",
+      "publication": "主站版本 20261219-routes",
+      "verification": "站点发布记录",
+      "verifiedBuild": "26969493",
+      "summary": "将 13 条未确认出没入口的记录收入附录，补齐商店、任务和蓝图说明。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "enemies",
+          "title": "出没条件与变体",
+          "after": "常规图鉴保留 108 条。资料附录可以查到临时变体和编号记录，黑潮佣兵详情补充安全值门槛。",
+          "links": [
+            {
+              "label": "黑潮佣兵",
+              "route": "#enemy/FallenLeafMember_00_Normal"
+            },
+            {
+              "label": "敌怪图鉴",
+              "route": "#enemies"
+            }
+          ]
+        },
+        {
+          "module": "quests",
+          "title": "任务目标与商店解锁",
+          "after": "《解脱》三种丧尸合计 15 只。20 项任务奖励解锁商店候选或补给包。",
+          "links": [
+            {
+              "label": "解脱",
+              "route": "#quest/Liberation"
+            },
+            {
+              "label": "初步勘察",
+              "route": "#quest/PreliminarySurvey"
+            }
+          ]
+        },
+        {
+          "module": "items",
+          "title": "商品与配方",
+          "after": "补充 17 件商品的商人和货币、三件战场装备的来源，以及八张刀具蓝图的解锁限制。",
+          "links": [
+            {
+              "label": "秃头商人",
+              "route": "#npc/Trader_OfficeBald"
+            },
+            {
+              "label": "雨夜",
+              "route": "#item/reciver_SVG_B59S_thunderstorm"
+            },
+            {
+              "label": "刺刀修复",
+              "route": "#recipe/blueprint_wear_bayonetJade_2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261219-availability",
+      "kind": "wiki",
+      "date": "2026-12-19",
+      "version": "20261219-availability",
+      "title": "标明未实装地图和不可击杀目标",
+      "publication": "主站版本 20261219-availability",
+      "verification": "站点发布记录",
+      "verifiedBuild": "26969493",
+      "summary": "保留森林 1951 的查阅入口，排除无效的获取路线。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "maps",
+          "title": "森林 1951",
+          "after": "地图和搜刮页标出未实装状态。物品推荐点位不再引导前往这张图。",
+          "links": [
+            {
+              "label": "森林 1951",
+              "route": "#maps/Origin00_1951"
+            },
+            {
+              "label": "湖边秘密",
+              "route": "#quest/LakesideSecret"
+            }
+          ]
+        },
+        {
+          "module": "enemies",
+          "title": "特殊目标",
+          "after": "太阳和月亮标为不可击杀，隐藏击杀经验。",
+          "links": [
+            {
+              "label": "太阳",
+              "route": "#enemy/SunMonster"
+            },
+            {
+              "label": "月亮",
+              "route": "#enemy/MoonMonster"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261214-handbook",
+      "kind": "wiki",
+      "date": "2026-12-14",
+      "version": "20261214-handbook",
+      "title": "生存手册首页与全站搜索改版",
+      "publication": "主站版本 20261214-handbook",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "重新组织首页入口，改善手机导航、搜索和键盘操作。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "wiki",
+          "title": "快速查阅",
+          "after": "首页直接找物品、任务和地图。搜索结果支持方向键选择与回车打开。",
+          "links": [
+            {
+              "label": "攻略首页",
+              "route": "#home"
+            },
+            {
+              "label": "物品图鉴",
+              "route": "#items"
+            },
+            {
+              "label": "任务攻略",
+              "route": "#quests"
+            },
+            {
+              "label": "地图全览",
+              "route": "#maps"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261207-plate-names",
+      "kind": "wiki",
+      "date": "2026-12-07",
+      "version": "20261207-plate-names",
+      "title": "补齐三件护符插板名称",
+      "publication": "主站版本 20261207-plate-names",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "统一图鉴与武器工坊中的插板名称。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "items",
+          "title": "按防护类型区分",
+          "after": "补齐抗冲击、抗穿刺和抗切割插板的显示名称。",
+          "links": [
+            {
+              "label": "抗冲击插板",
+              "route": "#item/plate_impact_3_tao"
+            },
+            {
+              "label": "武器工坊",
+              "route": "#workshop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261207-source-tags",
+      "kind": "wiki",
+      "date": "2026-12-07",
+      "version": "20261207-source-tags",
+      "title": "为 75 件物品补充来源状态",
+      "publication": "主站版本 20261207-source-tags",
+      "verification": "站点发布记录",
+      "verifiedBuild": "26969493",
+      "summary": "区分未实装、暂无获取、旧版物品及待核对线索。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "items",
+          "title": "查阅来源",
+          "after": "物品列表和详情显示来源标记。三件战场装备的线索已在 12 月 19 日进一步核实。",
+          "links": [
+            {
+              "label": "物品图鉴",
+              "route": "#items"
+            },
+            {
+              "label": "雨夜",
+              "route": "#item/reciver_SVG_B59S_thunderstorm"
+            }
+          ]
+        },
+        {
+          "module": "wiki",
+          "title": "首页实战区",
+          "after": "移除超过一小时的完整速通，保留攻略演示。",
+          "links": [
+            {
+              "label": "攻略首页",
+              "route": "#home"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261204-detail-video-fix",
+      "kind": "wiki",
+      "date": "2026-12-04",
+      "version": "20261204-detail-video-fix",
+      "title": "修复物品图片溢出并更新视频",
+      "publication": "主站版本 20261204-detail-video-fix",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "调整详情图显示，补充武士攻略和当时的速通记录。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "items",
+          "title": "物品卡片",
+          "after": "详情图在卡框内按比例显示。",
+          "links": [
+            {
+              "label": "物品图鉴",
+              "route": "#items"
+            }
+          ]
+        },
+        {
+          "module": "wiki",
+          "title": "视频推荐",
+          "after": "当时收录的长篇速通已于 12 月 7 日移出首页。",
+          "links": [
+            {
+              "label": "攻略首页",
+              "route": "#home"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "game-20261204",
+      "kind": "game",
+      "date": "2026-12-04",
+      "version": null,
+      "title": "饼干渣势力与两张地图的后续计划",
+      "publication": "开发计划",
+      "verification": "Steam 开发组公告",
+      "verifiedBuild": null,
+      "summary": "开发组计划重塑饼干渣势力，补充大厦和雪山支线，并探索以物易物的配方。公告未给出开放日期。",
+      "source": {
+        "label": "Steam 官方原文",
+        "url": "https://steamcommunity.com/games/3299050/announcements/detail/704412637438411766?l=schinese",
+        "publishedAt": 1796375768,
+        "announcementId": "1851095567577096",
+        "noticeAliases": [
+          "704412637438411766"
+        ]
+      },
+      "changes": [
+        {
+          "module": "enemies",
+          "title": "饼干渣势力重塑",
+          "after": "计划为饼干渣设计专属据点、动机和势力特征。",
+          "links": []
+        },
+        {
+          "module": "quests",
+          "title": "大厦与雪山支线",
+          "after": "两张地图的支线内容仍在制作计划中。以物易物的配方也在考虑范围内。",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261202-boss-video",
+      "kind": "wiki",
+      "date": "2026-12-02",
+      "version": "20261202-boss-video",
+      "title": "补充“骸”实战视频",
+      "publication": "主站版本 20261202-boss-video",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "首页实战区收录了 0.7.2 的首领速通演示。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "enemies",
+          "title": "首领攻略",
+          "after": "结合雪山地图与“骸”的招式资料了解战斗。",
+          "links": [
+            {
+              "label": "“骸”",
+              "route": "#enemy/RobotBuddha"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261129-home-featured",
+      "kind": "wiki",
+      "date": "2026-11-29",
+      "version": "20261129-home-featured",
+      "title": "首页加入玩家攻略精选",
+      "publication": "主站版本 20261129-home-featured",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "首页新增图文攻略推荐位。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "wiki",
+          "title": "发现攻略",
+          "after": "可以从首页打开精选文章，没有封面的文章也保留可读标题。",
+          "links": [
+            {
+              "label": "图文攻略",
+              "route": "#articles"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261129-ux-polish-r2",
+      "kind": "wiki",
+      "date": "2026-11-29",
+      "version": "20261129-ux-polish-r2",
+      "title": "手机导航与列表流畅度",
+      "publication": "主站版本 20261129-ux-polish-r2",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "手机端改用菜单抽屉，优化大量图标同时显示时的滚动。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "wiki",
+          "title": "手机访问",
+          "after": "压缩顶部导航高度，展开菜单切换栏目。",
+          "links": [
+            {
+              "label": "攻略首页",
+              "route": "#home"
+            }
+          ]
+        },
+        {
+          "module": "items",
+          "title": "滚动浏览",
+          "after": "批量计算图标尺寸，减少物品列表卡顿。",
+          "links": [
+            {
+              "label": "物品图鉴",
+              "route": "#items"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261129-ux-polish",
+      "kind": "wiki",
+      "date": "2026-11-29",
+      "version": "20261129-ux-polish",
+      "title": "提升图鉴和工坊可读性",
+      "publication": "主站版本 20261129-ux-polish",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "统一卡片间距、像素图缩放和工具栏标题。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "items",
+          "title": "物品详情",
+          "after": "减少嵌套滚动，调整小字号和首屏间距。",
+          "links": [
+            {
+              "label": "物品图鉴",
+              "route": "#items"
+            }
+          ]
+        },
+        {
+          "module": "workshop",
+          "title": "首次试装",
+          "after": "工坊空白时显示三步操作引导。",
+          "links": [
+            {
+              "label": "武器工坊",
+              "route": "#workshop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "game-072-5",
+      "kind": "game",
+      "date": "2026-11-27",
+      "version": "0.7.2-5",
+      "title": "0.7.2-5 修复与优化",
+      "publication": "游戏补丁",
+      "verification": "Steam 开发组公告",
+      "verifiedBuild": null,
+      "summary": "取出同类会识别更多装备栏位，制造可输入数量或选择上限。新增三种色盲滤镜，并修复部分词条和装备表现。",
+      "source": {
+        "label": "Steam 官方原文",
+        "url": "https://steamcommunity.com/games/3299050/announcements/detail/704412002724873758?l=schinese",
+        "publishedAt": 1795772766,
+        "announcementId": "1850460852988888",
+        "noticeAliases": [
+          "704412002724873758"
+        ]
+      },
+      "changes": [
+        {
+          "module": "loot",
+          "title": "取出同类与容器操作",
+          "after": "取出容器中与随身物品相同的全部物品，匹配范围包括弹挂、安全箱和快捷栏。容器下方增加操作按钮与按键提示。",
+          "links": [
+            {
+              "label": "容器与搜刮",
+              "route": "#loot"
+            }
+          ]
+        },
+        {
+          "module": "items",
+          "title": "批量制造与装备",
+          "after": "可输入制造数量或直接选择上限。枪口配件与枪管对齐，老兵精校版老兵 M 的过高移速惩罚得到修正。",
+          "links": [
+            {
+              "label": "配方手册",
+              "route": "#recipes"
+            },
+            {
+              "label": "老兵 M",
+              "route": "#item/reciver_RSM_veteran"
+            }
+          ]
+        },
+        {
+          "module": "workshop",
+          "title": "腐化词条",
+          "after": "修复组合词条导致的伤害异常和真菌镀层不生效的问题。",
+          "links": [
+            {
+              "label": "腐化词条",
+              "route": "#corruption"
+            }
+          ]
+        },
+        {
+          "module": "other",
+          "title": "辅助功能与教程",
+          "after": "设置中新增三种色盲滤镜，调整图文教程翻页按钮的位置。",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261125-container-map-locations",
+      "kind": "wiki",
+      "date": "2026-11-25",
+      "version": "20261125-container-map-locations",
+      "title": "按容器筛选搜刮点位",
+      "publication": "主站版本 20261125-container-map-locations",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "查找物资时可进一步按容器和地点筛选。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "loot",
+          "title": "容器位置",
+          "after": "从容器来源查看分布，区分可能出现的物资与固定摆放。",
+          "links": [
+            {
+              "label": "容器与搜刮",
+              "route": "#loot"
+            },
+            {
+              "label": "森林 1961",
+              "route": "#maps/Origin00_1961"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261125-item-map-locations",
+      "kind": "wiki",
+      "date": "2026-11-25",
+      "version": "20261125-item-map-locations",
+      "title": "从物品查找地图点位",
+      "publication": "主站版本 20261125-item-map-locations",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "物品详情可以直接打开对应地图位置。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "items",
+          "title": "从物品出发",
+          "after": "在物品详情选择地图点位，跳到对应地图查看位置。",
+          "links": [
+            {
+              "label": "绷带",
+              "route": "#item/consume_bandage"
+            },
+            {
+              "label": "地图全览",
+              "route": "#maps"
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": "wiki-20261125-game-0724",
       "kind": "wiki",
@@ -58,6 +660,34 @@
             {
               "label": "任务攻略",
               "route": "#quests"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261125-workshop-affix-actions",
+      "kind": "wiki",
+      "date": "2026-11-25",
+      "version": "20261125-workshop-affix-actions",
+      "title": "校正工坊词条上限与配件预设",
+      "publication": "主站版本 20261125-workshop-affix-actions",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "修正现行试装的词条限制和预设选择。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "workshop",
+          "title": "配件试装",
+          "after": "按当前部件可选范围检查词条和配件。",
+          "links": [
+            {
+              "label": "武器工坊",
+              "route": "#workshop"
             }
           ]
         }
@@ -273,6 +903,38 @@
       ]
     },
     {
+      "id": "wiki-20261124-corruption-audit",
+      "kind": "wiki",
+      "date": "2026-11-24",
+      "version": "20261124-corruption-audit",
+      "title": "区分现行词条与历史试装",
+      "publication": "主站版本 20261124-corruption-audit",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "查阅现行候选时可以辨别旧版配装记录。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "workshop",
+          "title": "版本区别",
+          "after": "历史试装保留旧规则，当前候选单独展示。",
+          "links": [
+            {
+              "label": "腐化词条",
+              "route": "#corruption"
+            },
+            {
+              "label": "武器工坊",
+              "route": "#workshop"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "game-072-3",
       "kind": "game",
       "date": "2026-11-24",
@@ -396,6 +1058,34 @@
           "title": "配置修复",
           "after": "官方报告修复了一个可能导致死档的配置错误。",
           "links": []
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261123-quest-layout",
+      "kind": "wiki",
+      "date": "2026-11-23",
+      "version": "20261123-quest-layout",
+      "title": "调整饼干渣任务分支",
+      "publication": "主站版本 20261123-quest-layout",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "重新排列回归的任务节点。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "quests",
+          "title": "分支阅读",
+          "after": "整理饼干渣相关任务的前后关系和位置。",
+          "links": [
+            {
+              "label": "任务攻略",
+              "route": "#quests"
+            }
+          ]
         }
       ]
     },
@@ -550,7 +1240,7 @@
       "summary": "任务终端与安全屋交易调整，迷失镜柜新增回收，工作台可批量制作，部分词条与负重规则变化。",
       "source": {
         "label": "Steam 官方更新公告",
-        "url": "https://store.steampowered.com/news/app/3299050/view/704411368981267549?l=schinese",
+        "url": "https://steamcommunity.com/games/3299050/announcements/detail/704411368981267550?l=schinese",
         "publishedAt": 1795429213,
         "announcementId": "1849827110441139",
         "eventId": "704411368981267549"
@@ -970,6 +1660,80 @@
       ]
     },
     {
+      "id": "wiki-20261105-retry-timing",
+      "kind": "wiki",
+      "date": "2026-11-05",
+      "version": "20261105-retry-timing",
+      "title": "发行包校验重试",
+      "publication": "主站版本 20261105-retry-timing",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "完善公开发行包校验文件的下载重试说明。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "wiki",
+          "title": "归档维护",
+          "after": "校验文件暂时不可用时，按限定次数重新获取。",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261105-packaging-fast",
+      "kind": "wiki",
+      "date": "2026-11-05",
+      "version": "20261105-packaging-fast",
+      "title": "优化站点打包",
+      "publication": "主站版本 20261105-packaging-fast",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "减少发布过程中重复生成的文件。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "wiki",
+          "title": "发布维护",
+          "after": "复用已核对的构建内容，统一归档压缩设置。没有修改游戏资料。",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261105-github-footer",
+      "kind": "wiki",
+      "date": "2026-11-05",
+      "version": "20261105-github-footer",
+      "title": "页脚新增公开仓库入口",
+      "publication": "主站版本 20261105-github-footer",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "从站点页脚可以查看公开源码与发行记录。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "wiki",
+          "title": "公开版本",
+          "after": "交互页面与阅读页均提供仓库入口。",
+          "links": [
+            {
+              "label": "攻略首页",
+              "route": "#home"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "wiki-20261105-community-admin",
       "kind": "wiki",
       "date": "2026-11-05",
@@ -994,6 +1758,34 @@
           "title": "独立社区管理中心",
           "before": "站主管理以内容删除弹窗为主。",
           "after": "增加管理总览、内容检索、反馈处理、限时禁言、权限分配、公告与操作日志；管理权限由站主按能力分配。"
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261104-fallen-leaf-video",
+      "kind": "wiki",
+      "date": "2026-11-04",
+      "version": "20261104-fallen-leaf-video",
+      "title": "替换黑潮小队实战视频",
+      "publication": "主站版本 20261104-fallen-leaf-video",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "更新原落叶小队的攻略视频。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "enemies",
+          "title": "小队攻略",
+          "after": "替换过时的演示，方便对照敌怪资料。",
+          "links": [
+            {
+              "label": "敌怪图鉴",
+              "route": "#enemies"
+            }
+          ]
         }
       ]
     },
@@ -1023,7 +1815,8 @@
           "before": "宽屏视频卡片偏大，细滚轮未触发原有弱落点修正。",
           "after": "宽屏三列、中屏两列、手机单列；跨过分界后约420ms完整滑入视频区，同次惯性只触发一次，可反向打断，页脚柔和滚动开关可停用。"
         }
-      ]
+      ],
+      "alsoPublishedAs": "20261104-home-video-paging-r2"
     },
     {
       "id": "wiki-20261104-workshop-video",
@@ -1355,7 +2148,8 @@
             }
           ]
         }
-      ]
+      ],
+      "alsoPublishedAs": "20261031-map-weapons"
     },
     {
       "id": "wiki-20261030-traffic-about",
@@ -1513,8 +2307,9 @@
       "summary": "调整技能成长与经验保留，修复配件、护甲片和界面显示问题。",
       "source": {
         "label": "Steam 官方更新公告",
-        "url": "https://steamcommunity.com/games/3299050/announcements/detail/704408827984878292",
-        "publishedAt": 1793094018
+        "url": "https://steamcommunity.com/games/3299050/announcements/detail/704408827984878292?l=schinese",
+        "publishedAt": 1793094018,
+        "announcementId": "1847286114048246"
       },
       "changes": [
         {
@@ -1971,6 +2766,66 @@
       ]
     },
     {
+      "id": "wiki-20261023-wiki-source-names",
+      "kind": "wiki",
+      "date": "2026-10-23",
+      "version": "20261023-wiki-source-names",
+      "title": "获取来源改用中文名称",
+      "publication": "主站版本 20261023-wiki-source-names",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "用可读的角色、地点和物资名称替换内部编号。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "items",
+          "title": "认清来源",
+          "after": "物品来源更容易与地图、商人和敌怪对应。",
+          "links": [
+            {
+              "label": "物品图鉴",
+              "route": "#items"
+            },
+            {
+              "label": "容器与搜刮",
+              "route": "#loot"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261023-wiki-probability-copy",
+      "kind": "wiki",
+      "date": "2026-10-23",
+      "version": "20261023-wiki-probability-copy",
+      "title": "精简掉落概率说明",
+      "publication": "主站版本 20261023-wiki-probability-copy",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "物品页保留可用概率，收起维护说明。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "items",
+          "title": "查阅预估值",
+          "after": "减少逐条重复的计算说明，预估概率仍供对照。",
+          "links": [
+            {
+              "label": "物品图鉴",
+              "route": "#items"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "game-071-13",
       "kind": "game",
       "date": "2026-10-23",
@@ -1982,9 +2837,10 @@
       "summary": "搜索高亮、部分物品和敌怪行为修复；最终伤害效果调整。以下为公告摘要，不代表 Wiki 已逐项同步。",
       "source": {
         "label": "Steam 官方公告（英文）",
-        "url": "https://store.steampowered.com/news/app/3299050/view/1847286114035588",
+        "url": "https://steamcommunity.com/games/3299050/announcements/detail/704408827984877037?l=schinese",
         "publishedAt": 1792746853,
-        "timezone": "Asia/Shanghai"
+        "timezone": "Asia/Shanghai",
+        "announcementId": "1847286114035588"
       },
       "changes": [
         {
@@ -2151,9 +3007,10 @@
       "summary": "调整升级经验、C79 分类及接口、任务与敌怪，修复地图和商店内容。公告中的掉率调整未提供百分比。",
       "source": {
         "label": "Steam 官方公告（英文）",
-        "url": "https://store.steampowered.com/news/app/3299050/view/1847286114031742",
+        "url": "https://steamcommunity.com/games/3299050/announcements/detail/704408827984875591?l=schinese",
         "publishedAt": 1792658135,
-        "timezone": "Asia/Shanghai"
+        "timezone": "Asia/Shanghai",
+        "announcementId": "1847286114031742"
       },
       "changes": [
         {
@@ -2258,6 +3115,78 @@
       ]
     },
     {
+      "id": "wiki-20261020-workshop-v1",
+      "kind": "wiki",
+      "date": "2026-10-20",
+      "version": "20261020-workshop-v1",
+      "title": "配装导出与特殊任务提示",
+      "publication": "主站版本 20261020-workshop-v1",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "工坊支持保存配装图片，任务图标明特殊接取条件。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "workshop",
+          "title": "保存整套配装",
+          "after": "按部件查看词条与原生效果，复制配装图或下载 PNG。",
+          "links": [
+            {
+              "label": "武器工坊",
+              "route": "#workshop"
+            }
+          ]
+        },
+        {
+          "module": "quests",
+          "title": "识别接取条件",
+          "after": "地图坐标和回收物品触发的任务使用不同标记。",
+          "links": [
+            {
+              "label": "任务攻略",
+              "route": "#quests"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "game-071-11",
+      "kind": "game",
+      "date": "2026-10-20",
+      "version": "0.7.1-11",
+      "title": "0.7.1-11 钥匙与物资调整",
+      "publication": "游戏补丁",
+      "verification": "Steam 开发组公告",
+      "verifiedBuild": null,
+      "summary": "钥匙的堆叠上限调整为 10。部分物资的出现频率和设施升级材料需求也有变化。",
+      "source": {
+        "label": "Steam 官方原文",
+        "url": "https://steamcommunity.com/games/3299050/announcements/detail/760703279879423789?l=schinese",
+        "publishedAt": 1792491763,
+        "announcementId": "1846651706694626",
+        "noticeAliases": [
+          "760703279879423789"
+        ]
+      },
+      "changes": [
+        {
+          "module": "items",
+          "title": "公告要点",
+          "after": "钥匙的堆叠上限调整为 10。部分物资的出现频率和设施升级材料需求也有变化。",
+          "links": [
+            {
+              "label": "物品图鉴",
+              "route": "#items"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "wiki-20261019",
       "kind": "wiki",
       "date": "2026-10-19",
@@ -2294,6 +3223,468 @@
           "links": [
             {
               "label": "返回目录",
+              "route": "#items"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "game-071-10",
+      "kind": "game",
+      "date": "2026-10-19",
+      "version": "0.7.1-10",
+      "title": "0.7.1-10 插板防护修复",
+      "publication": "游戏补丁",
+      "verification": "Steam 开发组公告",
+      "verifiedBuild": null,
+      "summary": "修正部分插板抗性未生效、装备面板未显示抗性的问题，移除部分装饰品误配的腐化词条池。",
+      "source": {
+        "label": "Steam 官方原文",
+        "url": "https://steamcommunity.com/games/3299050/announcements/detail/760703279879422819?l=schinese",
+        "publishedAt": 1792407053,
+        "announcementId": "1846651706689687",
+        "noticeAliases": [
+          "760703279879422819"
+        ]
+      },
+      "changes": [
+        {
+          "module": "items",
+          "title": "公告要点",
+          "after": "修正部分插板抗性未生效、装备面板未显示抗性的问题，移除部分装饰品误配的腐化词条池。",
+          "links": [
+            {
+              "label": "物品图鉴",
+              "route": "#items"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261016-codex-v37",
+      "kind": "wiki",
+      "date": "2026-10-16",
+      "version": "20261016-codex-v37",
+      "title": "物品排序与任务进度",
+      "publication": "早期站点 20261016-codex-v37",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "早期站点更新了物品排序、任务进度和地图浏览。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "items",
+          "title": "列表与进度",
+          "after": "支持切换物品排列方式，按任务进度整理所需物资。",
+          "links": [
+            {
+              "label": "物品图鉴",
+              "route": "#items"
+            },
+            {
+              "label": "任务攻略",
+              "route": "#quests"
+            }
+          ]
+        },
+        {
+          "module": "maps",
+          "title": "地图视野",
+          "after": "调整地图视野与窄屏抽屉。",
+          "links": [
+            {
+              "label": "地图全览",
+              "route": "#maps"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "game-071-9",
+      "kind": "game",
+      "date": "2026-10-16",
+      "version": "0.7.1-9",
+      "title": "0.7.1-9 体力消耗与敌怪调整",
+      "publication": "游戏补丁",
+      "verification": "Steam 开发组公告",
+      "verifiedBuild": null,
+      "summary": "降低奔跑和翻滚的体力消耗，略微降低体力恢复速度。水分和血糖消耗下降，专业小队的行动更积极。",
+      "source": {
+        "label": "Steam 官方原文",
+        "url": "https://steamcommunity.com/games/3299050/announcements/detail/760703279879422386?l=schinese",
+        "publishedAt": 1792153052,
+        "announcementId": "1846651706681249",
+        "noticeAliases": [
+          "760703279879422386"
+        ]
+      },
+      "changes": [
+        {
+          "module": "mechanics",
+          "title": "公告要点",
+          "after": "降低奔跑和翻滚的体力消耗，略微降低体力恢复速度。水分和血糖消耗下降，专业小队的行动更积极。",
+          "links": [
+            {
+              "label": "角色机制",
+              "route": "#mechanics"
+            },
+            {
+              "label": "敌怪图鉴",
+              "route": "#enemies"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "game-071-8",
+      "kind": "game",
+      "date": "2026-10-16",
+      "version": "0.7.1-8",
+      "title": "0.7.1-8 进出地图卡死修复",
+      "publication": "游戏补丁",
+      "verification": "Steam 开发组公告",
+      "verifiedBuild": null,
+      "summary": "修复多次进入和离开地图后游戏可能卡死的问题。",
+      "source": {
+        "label": "Steam 官方原文",
+        "url": "https://steamcommunity.com/games/3299050/announcements/detail/760703279879422353?l=schinese",
+        "publishedAt": 1792138110,
+        "announcementId": "1846651706680519",
+        "noticeAliases": [
+          "760703279879422353"
+        ]
+      },
+      "changes": [
+        {
+          "module": "maps",
+          "title": "公告要点",
+          "after": "修复多次进入和离开地图后游戏可能卡死的问题。",
+          "links": [
+            {
+              "label": "地图全览",
+              "route": "#maps"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261015-mirror-v36",
+      "kind": "wiki",
+      "date": "2026-10-15",
+      "version": "20261015-mirror-v36",
+      "title": "镜柜资料加入早期站点",
+      "publication": "早期站点 20261015-mirror-v36",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "镜柜可兑换物品有了独立查阅入口。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "items",
+          "title": "镜柜候选",
+          "after": "查看镜柜物品池及各档候选。",
+          "links": [
+            {
+              "label": "镜柜",
+              "route": "#mirror"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261015-workshop-snow",
+      "kind": "wiki",
+      "date": "2026-10-15",
+      "version": "20261015-workshop-snow",
+      "title": "早期工坊与雪山地图",
+      "publication": "早期站点 20261015-workshop-snow",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "补充武器试装和雪山地图资料。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "workshop",
+          "title": "武器配装",
+          "after": "在工坊查看武器与配件的搭配。",
+          "links": [
+            {
+              "label": "武器工坊",
+              "route": "#workshop"
+            }
+          ]
+        },
+        {
+          "module": "maps",
+          "title": "雪山资料",
+          "after": "按时间线浏览雪山。",
+          "links": [
+            {
+              "label": "雪山 15:35",
+              "route": "#maps/Origin12_1535"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wiki-20261015-quest-supplies",
+      "kind": "wiki",
+      "date": "2026-10-15",
+      "version": "20261015-quest-supplies",
+      "title": "任务所需物资",
+      "publication": "早期站点 20261015-quest-supplies",
+      "verification": "站点发布记录",
+      "verifiedBuild": null,
+      "summary": "在任务页查阅需要准备的物资。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "quests",
+          "title": "出发前核对物品",
+          "after": "从任务目标查看要准备的物品和数量，方便提前整理背包。",
+          "links": [
+            {
+              "label": "任务攻略",
+              "route": "#quests"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "game-20261015",
+      "kind": "game",
+      "date": "2026-10-15",
+      "version": null,
+      "title": "开发组回应玩家反馈",
+      "publication": "开发答疑",
+      "verification": "Steam 开发组公告",
+      "verifiedBuild": null,
+      "summary": "开发组介绍界面交互、引导和高频操作的改进方向。具体实装情况需对照后续补丁。",
+      "source": {
+        "label": "Steam 官方原文",
+        "url": "https://steamcommunity.com/games/3299050/announcements/detail/760703279879422167?l=schinese",
+        "publishedAt": 1792066833,
+        "announcementId": "1846651706677460",
+        "noticeAliases": [
+          "760703279879422167"
+        ]
+      },
+      "changes": [
+        {
+          "module": "other",
+          "title": "公告要点",
+          "after": "开发组介绍界面交互、引导和高频操作的改进方向。具体实装情况需对照后续补丁。",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "game-071-7",
+      "kind": "game",
+      "date": "2026-10-15",
+      "version": "0.7.1-7",
+      "title": "0.7.1-7 堆叠上限与装备属性",
+      "publication": "游戏补丁",
+      "verification": "Steam 开发组公告",
+      "verifiedBuild": null,
+      "summary": "提高部分物品的堆叠上限，补齐遗漏的装备属性并修正显示错误。",
+      "source": {
+        "label": "Steam 官方原文",
+        "url": "https://steamcommunity.com/games/3299050/announcements/detail/760703279879422165?l=schinese",
+        "publishedAt": 1792065761,
+        "announcementId": "1846651706677410",
+        "noticeAliases": [
+          "760703279879422165"
+        ]
+      },
+      "changes": [
+        {
+          "module": "items",
+          "title": "公告要点",
+          "after": "提高部分物品的堆叠上限，补齐遗漏的装备属性并修正显示错误。",
+          "links": [
+            {
+              "label": "物品图鉴",
+              "route": "#items"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "game-071-5",
+      "kind": "game",
+      "date": "2026-10-14",
+      "version": "0.7.1-5",
+      "title": "0.7.1-5 大厦电梯与任务",
+      "publication": "游戏补丁",
+      "verification": "Steam 开发组公告",
+      "verifiedBuild": null,
+      "summary": "新增任务。白门街 88 号的行政层电梯向下运行时不再需要门卡。",
+      "source": {
+        "label": "Steam 官方原文",
+        "url": "https://steamcommunity.com/games/3299050/announcements/detail/705534093484359743?l=schinese",
+        "publishedAt": 1791974756,
+        "announcementId": "1846651706673916",
+        "noticeAliases": [
+          "705534093484359743"
+        ]
+      },
+      "changes": [
+        {
+          "module": "maps",
+          "title": "公告要点",
+          "after": "新增任务。白门街 88 号的行政层电梯向下运行时不再需要门卡。",
+          "links": [
+            {
+              "label": "地图全览",
+              "route": "#maps"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "game-20261014",
+      "kind": "game",
+      "date": "2026-10-14",
+      "version": null,
+      "title": "《查无此地》开启抢先体验",
+      "publication": "上线公告",
+      "verification": "Steam 开发组公告",
+      "verifiedBuild": null,
+      "summary": "游戏进入抢先体验阶段，正式开放 EA 版本。开发组说明后续还会调整实验性内容。",
+      "source": {
+        "label": "Steam 官方原文",
+        "url": "https://steamcommunity.com/games/3299050/announcements/detail/705534093484359717?l=schinese",
+        "publishedAt": 1791967071,
+        "announcementId": "1846651706673592",
+        "noticeAliases": [
+          "705534093484359717"
+        ]
+      },
+      "changes": [
+        {
+          "module": "other",
+          "title": "公告要点",
+          "after": "游戏进入抢先体验阶段，正式开放 EA 版本。开发组说明后续还会调整实验性内容。",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "game-071-4",
+      "kind": "game",
+      "date": "2026-10-14",
+      "version": "0.7.1-4",
+      "title": "0.7.1-4 插板与设施调整",
+      "publication": "游戏补丁",
+      "verification": "Steam 开发组公告",
+      "verifiedBuild": null,
+      "summary": "插板移出保险清单。调整反应堆所需物品的提示，并修复背包内右键使用插板的问题。",
+      "source": {
+        "label": "Steam 官方原文",
+        "url": "https://steamcommunity.com/games/3299050/announcements/detail/705534093484359713?l=schinese",
+        "publishedAt": 1791965342,
+        "announcementId": "1846651706673534",
+        "noticeAliases": [
+          "705534093484359713"
+        ]
+      },
+      "changes": [
+        {
+          "module": "items",
+          "title": "公告要点",
+          "after": "插板移出保险清单。调整反应堆所需物品的提示，并修复背包内右键使用插板的问题。",
+          "links": [
+            {
+              "label": "物品图鉴",
+              "route": "#items"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "game-071-3",
+      "kind": "game",
+      "date": "2026-10-14",
+      "version": "0.7.1-3",
+      "title": "0.7.1-3 存档和终端地图修复",
+      "publication": "游戏补丁",
+      "verification": "Steam 开发组公告",
+      "verifiedBuild": null,
+      "summary": "修复无法保存进度和切换存档后终端地图未刷新的问题。",
+      "source": {
+        "label": "Steam 官方原文",
+        "url": "https://steamcommunity.com/games/3299050/announcements/detail/705534093484359700?l=schinese",
+        "publishedAt": 1791956880,
+        "announcementId": "1846651706673246",
+        "noticeAliases": [
+          "705534093484359700"
+        ]
+      },
+      "changes": [
+        {
+          "module": "maps",
+          "title": "公告要点",
+          "after": "修复无法保存进度和切换存档后终端地图未刷新的问题。",
+          "links": [
+            {
+              "label": "地图全览",
+              "route": "#maps"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "game-071-2",
+      "kind": "game",
+      "date": "2026-10-14",
+      "version": "0.7.1-2",
+      "title": "0.7.1-2 商人界面与操作修复",
+      "publication": "游戏补丁",
+      "verification": "Steam 开发组公告",
+      "verifiedBuild": null,
+      "summary": "更新部分物品译名，修复商人界面及点击数据收集协议弹窗外部导致的卡死。",
+      "source": {
+        "label": "Steam 官方原文",
+        "url": "https://steamcommunity.com/games/3299050/announcements/detail/705534093484359697?l=schinese",
+        "publishedAt": 1791951844,
+        "announcementId": "1846651706673141",
+        "noticeAliases": [
+          "705534093484359697"
+        ]
+      },
+      "changes": [
+        {
+          "module": "items",
+          "title": "公告要点",
+          "after": "更新部分物品译名，修复商人界面及点击数据收集协议弹窗外部导致的卡死。",
+          "links": [
+            {
+              "label": "物品图鉴",
               "route": "#items"
             }
           ]

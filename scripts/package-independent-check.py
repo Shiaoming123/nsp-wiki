@@ -97,20 +97,20 @@ def verify(output):
 
 class PackageCheck(unittest.TestCase):
     def test_archive_only_repeats_all_bytes_without_public_tree(self):
-        first = package.prepare(self.client, self.root / 'materialized', release='repeat', sourceCommit='a' * 40)
-        second = package.prepare(self.client, self.root / 'archive-only', release='repeat', sourceCommit='a' * 40, materialize=False)
+        first = package.prepare(self.client, self.root / 'materialized', release='synthetic-release', sourceCommit='a' * 40)
+        second = package.prepare(self.client, self.root / 'archive-only', release='synthetic-release', sourceCommit='a' * 40, materialize=False)
         self.assertEqual(first, second)
         self.assertFalse((self.root / 'archive-only/public').exists())
         for name in ('manifest.json', first['archiveName'], 'archive-sha256.txt'):
             self.assertEqual((self.root / 'materialized' / name).read_bytes(), (self.root / 'archive-only' / name).read_bytes())
         (self.client / 'robots.txt').write_text('changed input', encoding='utf-8')
-        changed = package.prepare(self.client, self.root / 'changed', release='repeat', sourceCommit='a' * 40, materialize=False)
+        changed = package.prepare(self.client, self.root / 'changed', release='synthetic-release', sourceCommit='a' * 40, materialize=False)
         self.assertNotEqual(first['archiveSHA256'], changed['archiveSHA256'])
 
     def test_invalid_compression_options_rejected_before_output(self):
         for options in ({'materialize': 0}, {'compresslevel': True}, {'compresslevel': -1}, {'compresslevel': 10}):
             with self.subTest(options=options), self.assertRaises(ValueError):
-                package.prepare(self.client, self.root / 'invalid', release='repeat', sourceCommit='a' * 40, **options)
+                package.prepare(self.client, self.root / 'invalid', release='synthetic-release', sourceCommit='a' * 40, **options)
         self.assertFalse((self.root / 'invalid').exists())
 
     def setUp(self):
@@ -129,6 +129,38 @@ class PackageCheck(unittest.TestCase):
             'LICENSE': 'Synthetic dependency license',
         }.items():
             (self.client / name).write_text(value, encoding='utf-8')
+
+        self.notes = [{'kind': kind, 'id': kind+'-synthetic-release', 'version': 'synthetic-release',
+                       'date': '2026-12-19', 'title': 'Update', 'summary': 'Summary',
+                       'source': {'url': 'https://store.steampowered.com/news/app/3299050'},
+                       'changes': [{'title': 'Change', 'after': 'New content'}]} for kind in ('wiki', 'game')]
+        (self.client/'data').mkdir()
+        (self.client/'updates').mkdir()
+        (self.client/'data/updates.json').write_text(json.dumps({'records': self.notes}))
+        with (self.client/'index.html').open('a') as home, (self.client/'updates/index.html').open('w') as archive:
+            for r in self.notes:
+                home.write('<a data-kind="{kind}" href="#updates/{id}/all/all">{date} {title}</a>'.format(**r))
+                archive.write('<article id="update-{id}" data-kind="{kind}">{date} {title} {summary}</article>'.format(**r))
+
+    def test_updates_must_match_before_packaging(self):
+        target = self.root/'rejected'
+        for name, old, new in [('index.html', 'wiki-synthetic', 'wiki-old'),
+                               ('index.html', 'game-synthetic', 'game-old'),
+                               ('updates/index.html', 'Summary', 'old'),
+                               ('data/updates.json', 'New content', '')]:
+            source = self.client/name
+            original = source.read_bytes()
+            source.write_bytes(original.replace(old.encode(), new.encode()))
+            with self.subTest(name=name, old=old), self.assertRaises(ValueError):
+                package.prepare(self.client, target, release='synthetic-release', sourceCommit='a'*40)
+            self.assertFalse(target.exists())
+            source.write_bytes(original)
+        with self.assertRaises(ValueError):
+            package.prepare(self.client, target, release='other', sourceCommit='a'*40)
+        (self.client/'data/updates.json').unlink()
+        with self.assertRaises(ValueError):
+            package.prepare(self.client, target, release='synthetic-release', sourceCommit='a'*40)
+        self.assertFalse(target.exists())
 
     def test_deterministic_and_host_contract(self):
         first = package.prepare(self.client, self.root / 'a', release='synthetic-release', sourceCommit='a' * 40)

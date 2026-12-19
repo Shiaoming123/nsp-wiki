@@ -109,7 +109,7 @@
     "welcome.css": "4172cdca9623606678d430254c462b60a4ddf284c0a41f60ffd53937316092fd",
     "seo.css": "10c743ba55cae9c684a32343da13afa13f7d665ba4be82f6aaea1970a345940a",
     "ui-refinement.css": "08cef0b4407ab7be0307079041956d51910407deaddda8894f3fae907c1fadce",
-    "updates.css": "d7278ebe8ab967782d1e21fb64937d540bc3f6c6080342ae8e993bd59037993c",
+    "updates.css": "a34de29611507b739abc35ff6625ec75a3d763a15b8ad27789f693da8a4707d6",
     "navigation.css": "a12fd1fe9ecc527b358c4caff63fec1b3ff59eb37532cd583157dbd1e24161e4",
     "mechanics.css": "e4082eaf7a373d90c4044872d4a67eed92e1f1917efc55eef4a379e28a8d4f8b",
     "traffic.css": "5fa688fae5c18649efebb34005e51956ab19dea7e5b14a47fdb178a90230c8a0",
@@ -151,7 +151,7 @@
     "quest-semantics.js": "9acd4c45bddc32aec2e4a2bbe712016dae32811ac459b3679894930f6ac40acd",
     "quest-guide.js": "9a2aea5802d3cfbc1c353805470ea318ea61a63d44ee7d9e56716efbcf86842b",
     "npc-recipes.js": "c756e3aad2c3eccbea16d2b1d7db20578c0c61cc61baad7ad93fffd0015f3f1e",
-    "updates.js": "22874b2006a304e869435cbd8a66f6b86b58faec0adc9efaaa5433de968bd089",
+    "updates.js": "8b5f1d4c3ff9b714850c32ed44a554b3877f8d29a54fbaf56c4cff73aefb90e7",
     "loot.js": "cbe346b063f1d5101b815162ed7889a7bcfc4d210628f69fdbd17b0c363a668f",
     "article-import.js": "49f84bc66b833df22b093e921bae4c8b9a0fc68aec113f3d6902ee0b4628b631",
     "article-editor.js": "204de741e3ddf4957559ebd01290fe831d1fc26294e50a49e2afd4b80514a0a6",
@@ -164,8 +164,8 @@
   "retired": [],
   "mapVersion": "f8acc88ea4da975080e6",
   "workshop": "workshop-ui.94aa9662c3e9404d0a0d.js",
-  "css": "wiki-ui.f8e69a138282f1c9df6e.css",
-  "js": "wiki-ui.00d547dd000d344b98ee.js",
+  "css": "wiki-ui.ee400312ac071867cd0f.css",
+  "js": "wiki-ui.df8591e66d77ea2c2f8f.js",
   "community": "community-ui.5852ef60176e9f8d6f3f.js",
   "navigation": "navigation-ui.a6347bd3874dc947fead.js"
 }

@@ -1,6 +1,7 @@
 """Package a clean committed static frontend for the independent Tencent origin."""
 import argparse
 import gzip
+from html import unescape
 import hashlib
 import io
 import json
@@ -19,6 +20,47 @@ EXTENSIONS = {'.html', '.css', '.js', '.json', '.xml', '.txt', '.png', '.webp', 
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def check_updates(files, release):
+    """Reject stale or missing release notes before writing any archive."""
+    required = ('data/updates.json', 'updates/index.html', 'index.html')
+    if any(name not in files for name in required):
+        raise ValueError('Missing update archive or homepage')
+    records = json.loads(files['data/updates.json'])['records']
+    if not records or len({r['id'] for r in records}) != len(records):
+        raise ValueError('Empty update archive or duplicate record ID')
+    if any(r['kind'] not in ('game', 'wiki') for r in records):
+        raise ValueError('Invalid update category')
+    archive = files['updates/index.html'].decode()
+    home = files['index.html'].decode()
+    for kind in ('wiki', 'game'):
+        rows = [r for r in records if r['kind'] == kind]
+        if not rows or rows[0]['date'] != max(r['date'] for r in rows):
+            raise ValueError('Missing or out-of-order notices: ' + kind)
+        row = rows[0]
+        if kind == 'wiki':
+            if (row['version'] != release or row['id'] != 'wiki-' + release
+                    or sum(r.get('version') == release for r in rows) != 1
+                    or re.match(r'^\d{8}-', release) and row['date'].replace('-', '') != release[:8]):
+                raise ValueError('Add a matching Wiki update for --release ' + release)
+            if not row['changes'] or any(not c.get('after', '').strip() or not c.get('title', '').strip() for c in row['changes']):
+                raise ValueError('Wiki update requires real change details')
+        else:
+            if not row['source']['url'].startswith(('https://steamcommunity.com/', 'https://store.steampowered.com/')):
+                raise ValueError('Game notice requires an official Steam source')
+        anchor = re.search(r'<a [^>]*data-kind="' + kind + r'"[^>]*>.*?</a>', home, re.S)
+        if not anchor or 'href="#updates/' + row['id'] + '/all/all"' not in anchor[0]:
+            raise ValueError('Stale homepage update link: ' + kind)
+        card = re.search(r'<article [^>]*id="update-' + re.escape(row['id']) + r'"[^>]*>.*?</article>', archive, re.S)
+        if not card or 'data-kind="' + kind + '"' not in card[0]:
+            raise ValueError('Stale archive entry: ' + kind)
+        for field in ('title', 'date', 'summary'):
+            value = row[field].strip()
+            if not value or value not in unescape(card[0]) or (field != 'summary' and value not in unescape(anchor[0])):
+                raise ValueError('Stale update text: ' + kind + ' ' + field)
+    if re.findall(r'<article [^>]*id="update-([^"]+)"', archive) != [r['id'] for r in records]:
+        raise ValueError('Archive records differ from updates.json')
 
 
 def prepare(client, output, *, release, sourceCommit, materialize=True, compresslevel=6):
@@ -74,6 +116,11 @@ def prepare(client, output, *, release, sourceCommit, materialize=True, compress
         raise ValueError('Independent API contract changed')
     if '旧用户请重新注册'.encode() not in files['community-auth.js']:
         raise ValueError('Missing independent account notice')
+    check_updates(files, release)
+    if client == (Path(__file__).resolve().parents[1] / 'dist/client').resolve():
+        source = Path(__file__).resolve().parents[1] / 'public/data/updates.json'
+        if json.loads(source.read_bytes()) != json.loads(files['data/updates.json']):
+            raise ValueError('Rebuild client after editing updates.json')
     archive_name = 'independent-' + release + '.tar.gz'
     info = {'release': release, 'sourceCommit': sourceCommit, 'archiveName': archive_name,
             'canonicalOrigin': ORIGIN, 'mode': 'independent-same-origin',

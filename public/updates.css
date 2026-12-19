@@ -53,3 +53,44 @@
  .updates-page .updates-layout{grid-template-columns:minmax(0,1fr);gap:16px;}.updates-page .updates-versions{position:static;max-height:min(244px,32dvh);}.updates-page .updates-node{padding:8px;}.updates-page .updates-tools{gap:8px;margin-bottom:16px;}.updates-page .reference-heading{margin-top:20px;}.updates-page .updates-record{padding:16px;}.updates-page .updates-record h2{font-size:20px;}.updates-page .updates-record-meta{margin-bottom:12px;}
 }
 @media(prefers-reduced-motion:reduce){.updates-page .updates-node{transition:none;}.updates-page .updates-change[open]>.updates-diff{animation:none;}}
+
+/* 更新来源和版本导航 */
+.wiki-home .updates-summary.home-update{display:grid;grid-template-columns:1fr 1fr auto;gap:8px 24px;align-items:center}
+.wiki-home .home-update .home-news{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;text-decoration:none;line-height:1.55;min-width:0}
+.home-news time,.updates-status time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+.home-news span{grid-column:1/-1;color:var(--text);font-size:15px}
+.home-news:hover span,.home-news:focus-visible span{text-decoration:underline;text-underline-offset:4px}
+.home-news[data-kind=game] strong,.updates-record[data-kind=game] .updates-kind,.updates-node[data-kind=game] .updates-node-meta{color:#e5c592}
+.updates-page .updates-tools{max-width:none;align-items:end;gap:16px}
+.updates-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.updates-tabs button{min-height:44px;padding:8px 14px;border:1px solid var(--border);background:var(--deep);color:var(--text);font:inherit;font-size:14px;cursor:pointer;border-radius:var(--radius-terminal)}
+.updates-tabs button[aria-pressed=true]{background:var(--accent);color:var(--deep);border-color:var(--accent);font-weight:700}
+.updates-page .updates-status{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;color:var(--muted)}
+.updates-kind{font-weight:700;color:var(--accent)}
+.updates-plan{color:#e5c592;font-weight:500;border-bottom:1px dashed currentColor}
+.updates-page .updates-status .updates-source{margin:0 0 0 auto;font-size:13px;text-underline-offset:4px}
+.updates-page .updates-record{border-inline-start:3px solid var(--accent);scroll-margin-top:90px;overflow-wrap:anywhere}
+.updates-page .updates-record[data-kind=game]{border-inline-start-color:#cfb283}
+.updates-page .updates-shortcuts{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 14px}
+.updates-page .updates-shortcuts a{display:inline-flex;align-items:center;min-height:36px;text-underline-offset:4px}
+.updates-page .updates-tools label:last-child{flex:1.7}
+@media(max-width:900px){
+ .updates-tabs{flex:1 0 100%}
+ .updates-tabs button{flex:auto;padding-inline:6px;font-size:13px}
+ .wiki-home .updates-summary.home-update{grid-template-columns:1fr auto;column-gap:10px}
+ .wiki-home .home-update .home-news{grid-column:1/-1;grid-template-columns:auto auto 1fr;align-items:baseline}
+ .wiki-home .home-update .home-news span{grid-column:auto}
+}
+@media(max-width:680px){
+ .updates-page:has(.updates-tools) .updates-versions{display:none}
+ .updates-page .updates-tools{gap:10px;padding:8px;margin-bottom:10px}
+ .updates-page .updates-tools select{padding-inline:6px}
+ .updates-page .updates-tools label:last-child{flex:1.4}
+ .updates-page .updates-record{padding:14px}
+ .updates-page .updates-status{gap:4px 9px}
+ .wiki-home .home-update .home-news{grid-template-columns:auto 1fr}
+ .wiki-home .home-update .home-news span{grid-column:1/-1}
+ .updates-page .updates-shortcuts a{min-height:44px}
+ .updates-summary:not(.home-update){flex-wrap:wrap}
+ .updates-summary:not(.home-update) a{flex-shrink:1}
+}
