@@ -141,7 +141,7 @@
     if(root.querySelector('.wiki-home'))return;
     const template=document.getElementById('home-template');
     root.replaceChildren(template?template.content.cloneNode(true):make('p','status error','首页暂时无法读取，请使用上方频道进入攻略。'));
-    window.WikiWinter?.mount?.();
+
     const surface=root.querySelector('[data-search-surface]');if(surface)installSearch(surface);
     for(const img of root.querySelectorAll('.home-video-cover img[data-portrait]')){
       img.addEventListener('error',()=>{

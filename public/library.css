@@ -166,28 +166,46 @@ body[data-wiki-channel=library]:not(.seo-page)>main{max-width:1280px;padding-inl
 .home-lead .winter-entry{color:#c8eee3;font-size:13px;letter-spacing:.08em;text-decoration:none;border-bottom:1px dashed #91bdb0}
 .home-lead .winter-entry:hover{color:#fff3cb}
 .wiki-home .home-lead>.kicker:before{background:repeating-linear-gradient(115deg,#db7166 0 4px,#f6e5c5 4px 7px,#34795f 7px 11px,#f6e5c5 11px 14px)}
-.winter-toggle.secondary-button{font-size:12px;white-space:nowrap;min-height:36px;padding:6px 10px}
-.home-lead .winter-toggle{position:absolute;right:12px;top:12px;background:#0c201ed9;color:#d9eee8;border:1px solid #78ad9d80}
 .winter-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;user-select:none;z-index:24;contain:strict}
 .winter-snow i{position:absolute;top:-20px;font:normal 13px/1 system-ui;color:#e6fbff;opacity:.45;animation:winter-fall linear infinite}
 .winter-snow i:empty{width:3px;height:3px;background:#ebffff;border-radius:50%;opacity:.38}
 .winter-snow i:nth-child(3n+2){opacity:.23;filter:blur(.7px)}
 .winter-snow i:nth-child(4n){--drift:-38px}
 @keyframes winter-fall{0%{transform:translate3d(0,0,0)}45%{transform:translate3d(var(--drift,44px),48vh,0) rotate(80deg)}100%{transform:translate3d(-12px,calc(100vh + 40px),0) rotate(185deg)}}
-@media(max-width:700px){.winter-snow i:nth-child(n+25){display:none}.home-lead .winter-toggle{top:8px;right:8px}.home-lead>.kicker .winter-entry{letter-spacing:0}.wiki-home .home-lead>.kicker{gap:6px;letter-spacing:.04em;min-height:28px}}
+@media(max-width:700px){.winter-snow i:nth-child(n+25){display:none}.home-lead>.kicker .winter-entry{letter-spacing:0}.wiki-home .home-lead>.kicker{gap:6px;letter-spacing:.04em;min-height:28px}}
 @media(prefers-reduced-motion:reduce),print{.winter-snow{display:none}}
 .winter-snow[hidden]{display:none}
 
 /* The bank meets the card border at y=16. Only its silhouette changes. */
-body .snowbank{position:relative;overflow:visible}
-body .snowbank::after,body .reference-card.snowbank::after{
+.snow-enabled body .snowbank{position:relative;overflow:visible}
+.snow-enabled body .snowbank::after,.snow-enabled body .reference-card.snowbank::after{
   content:"";display:block;border:0;pointer-events:none;position:absolute;z-index:1;
   inset:-16px auto auto var(--bank-left);width:var(--bank-width);height:22px;
   background:linear-gradient(#f5ffff 0 12px,#daedf0 12px 15px,#aacdd5 15px 17px,#85aeb7 17px);
-  clip-path:var(--bank-last);
+  clip-path:var(--bank-last);transform-origin:50% 73%;transform:scaleY(var(--depth));
 }
 @media(prefers-reduced-motion:no-preference){
-  .winter-falling .snowbank::after{animation:winter-settle var(--settle-time) steps(7,end) both}
 }
-@keyframes winter-settle{from{clip-path:var(--bank-first)}to{clip-path:var(--bank-last)}}
 .reference-item-card .item-name:has(.winter-tag){display:block;overflow:visible;height:auto;min-height:4.2em}
+/* Reading preferences are available outside the footer and inside modal details. */
+body .view-options-button{display:inline-flex;order:3;flex:none;align-items:center;justify-content:center;gap:7px;padding:0 10px;min-height:40px;min-width:40px;font:inherit;font-size:13px;background:var(--deep);color:var(--muted);border:1px solid var(--border);border-radius:var(--radius-terminal);cursor:pointer}
+body .view-options-button:is(:hover,[aria-expanded=true]){background:var(--selected);color:var(--text);border-color:var(--accent)}
+body .view-options-button.is-floating{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;z-index:42;box-shadow:0 3px 10px #0003}
+body .detail-top .view-options-button{order:0;margin-left:auto}
+body :is(.detail-top .view-options-button,.view-options-button.is-floating) span{display:none}
+#view-options{position:fixed;inset:auto;margin:0;padding:14px 16px 8px;background:var(--deep);color:var(--text);border:1px solid var(--border);border-radius:6px;box-shadow:0 10px 32px #0006;width:min(244px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;font-size:14px}
+#view-options strong{display:block;letter-spacing:.06em;color:var(--accent);font-size:13px;padding-bottom:9px;border-bottom:1px solid var(--border)}
+#view-options label{display:flex;align-items:center;justify-content:space-between;min-height:46px;cursor:pointer}
+#view-options input{appearance:none;position:relative;width:36px;height:20px;min-height:0;background:var(--panel);border:1px solid var(--border);padding:0;margin:0;border-radius:12px;cursor:pointer}
+#view-options input::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--muted)}
+#view-options input:checked{background:var(--accent);border-color:var(--accent)}
+#view-options input:checked::after{left:19px;background:var(--deep)}
+#view-options label:has(:disabled){opacity:.55}
+#view-options small{color:var(--muted)}
+#view-options input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.snow-puff{position:fixed;pointer-events:none;z-index:60}
+.snow-puff i{position:absolute;width:4px;height:4px;background:#e6fbff;animation:snow-powder .52s ease-out both}
+@keyframes snow-powder{45%{transform:translate(calc(var(--dx)*.6),var(--dy))}100%{transform:translate(var(--dx),12px);opacity:0}}
+@media(max-width:1150px){body .view-options-button span{display:none}}
+@media(max-width:700px){body .view-options-button{min-height:44px;padding:0 8px}.site-header:has(.channel-navigation) .brand small{display:none}}
+@media(prefers-reduced-motion:reduce),print{.snow-puff{display:none}}

@@ -2,9 +2,63 @@
   "schemaVersion": 1,
   "currentInstallation": {
     "buildId": "27567733",
-    "note": "已核对冬季活动、置换配方、物品、武器接口和技能。公告的修复效果未作实机验证，工坊模拟保留旧版规则。"
+    "note": "已核对冬季活动、角色外观、置换配方和配装规则。模拟结果来自游戏配置，公告修复效果未作实机验证。"
   },
   "records": [
+    {
+      "id": "wiki-20261221-workshop",
+      "kind": "wiki",
+      "date": "2026-12-21",
+      "version": "20261221-workshop",
+      "title": "冬季配装与角色图鉴",
+      "publication": "主站版本 20261221-workshop",
+      "verification": "游戏配置与程序集静态核对",
+      "verifiedBuild": "27567733",
+      "summary": "配装工坊跟进冬季版本，旧方案仍可查看。塔斯克和八种节日敌怪补上角色图。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "workshop",
+          "title": "新旧配装分开计算",
+          "after": "新版加入四件节日近战武器，同步攻速、配件接口与词条限制。旧方案按保存时的规则读取。",
+          "links": [
+            {
+              "label": "配装工坊",
+              "route": "#workshop"
+            }
+          ]
+        },
+        {
+          "module": "enemies",
+          "title": "节日角色外观",
+          "after": "塔斯克和八种节日敌怪现可查看外观。黑潮佣兵和饼干渣各展示一种可能的装扮。",
+          "links": [
+            {
+              "label": "塔斯克",
+              "route": "#npc/NPC_Task_Christmas"
+            },
+            {
+              "label": "鳌拜",
+              "route": "#enemy/ChristmasMonster_AllBuy"
+            }
+          ]
+        },
+        {
+          "module": "wiki",
+          "title": "随时调整雪景",
+          "after": "在右上角打开显示设置，可以分别切换飘雪、积雪和柔和滚动。点击卡片会抖落积雪，停留片刻会重新积起。",
+          "links": [
+            {
+              "label": "物品图鉴",
+              "route": "#items/new"
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": "wiki-20261221-winter",
       "kind": "wiki",

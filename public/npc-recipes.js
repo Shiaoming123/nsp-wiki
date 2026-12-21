@@ -287,7 +287,7 @@
         if (kind === 'npcs' && !r.image) card.classList.add('npc-card-text');
         const content = el('div'); content.append(el('p', 'detail-tag', kind === 'npcs' ? r.role : data.categories.find(c => c.id === r.kind).name), el('h2', '', r.name));
         winterBadge(content.firstElementChild, r);
-        if (r.id === 'NPC_Task_Christmas' || (r.kind === 'barter' && r.availability === '节日限定')) window.WikiWinter?.drift?.(card, r.id);
+
         if(r.availability)content.append(el('span','item-source-badge',r.availability));
         if (kind === 'npcs') {
           const location = r.kind === 'contact' ? '终端联络' : r.locations.map(l => l.label).join('、');

@@ -149,7 +149,7 @@
       const itemName = el('span', 'item-name', item.name || item.subcategory || '物品');
       if (isNewItem(item)) {
         itemName.append(' ', newItemBadge(item));
-        if (item.introducedIn === '0.7.3') window.WikiWinter?.drift?.(button, item.id);
+
         button.setAttribute('aria-label', button.getAttribute('aria-label') + '，本版新增');
       }
       const source = sourceBadge(item);

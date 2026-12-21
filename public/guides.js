@@ -269,7 +269,7 @@
     $('guide-root').querySelector('.enemy-reset').disabled=!enemyQuery&&[enemyCategory,enemyRegion,enemyMap].every(v=>v==='all');
     $('enemy-count').textContent=`${list.length} / ${pool.length} 个敌怪与特殊对象`;$('enemy-grid').replaceChildren();
     if(!list.length)$('enemy-grid').append(el('p','empty','没有匹配对象。试试其他名称或分类。'));
-    for(const enemy of list){const variant=enemyVariants.get(enemy.id);const card=link('',`#enemy/${encodeURIComponent(enemy.id)}`);card.className='enemy-card reference-card reference-enemy-card';if(enemy.image)card.append(window.Wiki.art(enemy.image,'enemy-art'));card.append(el('h2','',enemy.name));winterBadge(card,enemy);if(enemy.role==='圣诞活动')window.WikiWinter?.drift?.(card,enemy.id);if(enemy.availability)card.append(el('span','item-source-badge',enemy.availability));if(enemy.category&&enemy.category!=='暂未分类')card.append(el('p','muted',enemy.category));const locations=(enemy.mapLabels||[]).map(map=>map.label).filter(Boolean).join(' / ');if(locations)card.append(el('p','enemy-location',locations));if(variant){const info=el('div','enemy-variant');info.append(el('span','',variant.facts.join(' · ')));card.insertBefore(info,card.querySelector('.muted'));} $('enemy-grid').append(card);}
+    for(const enemy of list){const variant=enemyVariants.get(enemy.id);const card=link('',`#enemy/${encodeURIComponent(enemy.id)}`);card.className='enemy-card reference-card reference-enemy-card';if(enemy.image)card.append(window.Wiki.art(enemy.image,'enemy-art'));card.append(el('h2','',enemy.name));winterBadge(card,enemy);if(enemy.availability)card.append(el('span','item-source-badge',enemy.availability));if(enemy.category&&enemy.category!=='暂未分类')card.append(el('p','muted',enemy.category));const locations=(enemy.mapLabels||[]).map(map=>map.label).filter(Boolean).join(' / ');if(locations)card.append(el('p','enemy-location',locations));if(variant){const info=el('div','enemy-variant');info.append(el('span','',variant.facts.join(' · ')));card.insertBefore(info,card.querySelector('.muted'));} $('enemy-grid').append(card);}
   }
   function showEnemy(e){
     selectedEnemy=e.id;const body=detail(e.name,'敌怪图鉴','enemy:'+e.id);body.classList.add('reference-detail');document.title=`${e.name} | 查无此地敌怪图鉴`;
@@ -394,7 +394,7 @@
       try{
         const module=await import('./workshop.js');
         if(n!==serial||page!=='workshop')return;
-        workshopMount=module.mountWorkshop($('guide-root'),['legacy','previous','historical'].includes(parts[1])?parts[1]:'current');
+        workshopMount=module.mountWorkshop($('guide-root'),['legacy','previous','historical','beforewinter'].includes(parts[1])?parts[1]:'current');
         await workshopMount.ready;
       }catch(error){if(n===serial)$('guide-root').replaceChildren(el('p','status error','工坊载入失败：'+error.message),link('尝试打开旧版工坊','#workshop/legacy'));}
       return;

@@ -6,7 +6,7 @@ import {statDifference,createComparisons,createTrialRecovery,applyPostedTrial,co
 import {renderWorkshopImage,copyWorkshopImage,downloadWorkshopImage} from './workshop-image.js';
 
 let dataPromise, assemblyPromise, previousPromise;
-const editions={current:{drafts:new Map(),currentId:''},legacy:{drafts:new Map(),currentId:''},previous:{drafts:new Map(),currentId:''},historical:{drafts:new Map(),currentId:''}};
+const editions={beforewinter:{drafts:new Map(),currentId:''},current:{drafts:new Map(),currentId:''},legacy:{drafts:new Map(),currentId:''},previous:{drafts:new Map(),currentId:''},historical:{drafts:new Map(),currentId:''}};
 const storage = {getItem:key=>localStorage.getItem(key), setItem:(key,value)=>localStorage.setItem(key,value)};
 
 function currentNativeEffects(part,useCatalogEffects){
@@ -58,12 +58,15 @@ export function mountWorkshop(root, mode='current') {
     const useCatalogEffects=mode==='current';
     const projection=corruption?.workshopProjection, base=projection?.baseEquipment;
     const historical=mode==='historical';
-    const data=legacy?oldRules:currentWorkshopRules(oldRules,corruption,{historical});
+    const data=legacy?oldRules:currentWorkshopRules(oldRules,corruption,{historical,beforeWinter:mode==='beforewinter'});
     const recoverySuffix=historical?'-current':previous?'-equipment':'-build-'+data.meta.buildId;
     const recoveryStorage=legacy?storage:{getItem:key=>storage.getItem(key+recoverySuffix),setItem:(key,value)=>storage.setItem(key+recoverySuffix,value)};
     const oldAssembly=await (assemblyPromise ||= fetch('/data/assembly-ui.json',{cache:'no-cache'}).then(response=>{if(!response.ok)throw Error('原生装配图暂时无法读取');return response.json();}).catch(error=>{assemblyPromise=null;throw error;}));
-    const assemblyData=base&&!historical?{...oldAssembly,items:{...oldAssembly.items,
-      ...Object.fromEntries(Object.entries(base.assemblyItems).map(([id,part])=>[id,{...oldAssembly.items[id],...part}]))}}:oldAssembly;
+    const winter=mode==='current'?oldRules.winterEquipment:null;
+    const assemblyData=base&&!historical?{...oldAssembly,items:{...oldAssembly.items},sprites:{...oldAssembly.sprites,...winter?.sprites}}:oldAssembly;
+    for(const patch of [historical?null:base?.assemblyItems,winter?.assemblyItems]){
+      for(const [id,part] of Object.entries(patch||{}))assemblyData.items[id]={...assemblyData.items[id],...part};
+    }
     if (disposed) return;
     const engine = createEngine(data), {el,art,getItem,nativeStat} = window.Wiki;
     const reportModel=createReportModel({rules:data,items:window.Wiki.data.items});let liveReport=null;
@@ -80,13 +83,13 @@ export function mountWorkshop(root, mode='current') {
     const basis=el('p','workshop-basis');for(const text of ['EA','腐化进度 100%','效果倍率 1'])basis.append(el('span','',text));heading.append(el('h1','','武器工坊'),basis);
     const versionNotice=el('aside','guide-note workshop-version-note');
     versionNotice.append(el('p','',data.meta.latestReview.notice));
-    if(mode==='current')versionNotice.append(el('p','','0.7.3 新增装备与接口变化请查物品图鉴。试装仍使用 0.7.2-4 规则，T1A1、T1A1C 和老兵 LM 的配件兼容性可能与游戏不同。'));
     const versionLinks=el('div','related-links');
     const editionLink=el('a','inline-link',legacy?'切到现行试装':'查看旧版试装');
     editionLink.href=legacy?'#workshop':'#workshop/legacy';
     versionLinks.append(editionLink);
     for(const [editionMode,label,route] of [
       ['current','切到现行试装','#workshop'],
+      ['beforewinter','查看 0.7.2-4 试装','#workshop/beforewinter'],
       ['previous','查看 0.7.2-3 热修试装','#workshop/previous'],
       ['historical','查看 0.7.2-3 初版试装','#workshop/historical']
     ]){
@@ -149,6 +152,7 @@ export function mountWorkshop(root, mode='current') {
     }
     function checkPostEdition(stored){
       if(supportsIdentity(stored.rulesIdentity))return;
+      if(stored.rulesIdentity===oldRules.winterEquipment?.priorRulesIdentity)throw Error('请切到 0.7.2-4 试装，再应用这份方案。');
       if(!legacy&&legacyIdentities.has(stored.rulesIdentity))throw Error('请切到旧版试装，再应用这份方案。');
       throw Error('请选择这份方案对应的试装版本，再应用配装。');
     }
@@ -486,6 +490,14 @@ export function mountWorkshop(root, mode='current') {
       const editionRecords=plans.records.filter(record=>supportsIdentity(record.rulesIdentity));
       recordList.replaceChildren();records.querySelector('summary').textContent=`本地方案 · ${editionRecords.length}`;
       if(!editionRecords.length)recordList.append(el('p','guide-note','保存的方案保留在当前浏览器。'));
+      if(mode==='current'){
+        const older=plans.records.filter(record=>record.rulesIdentity===oldRules.winterEquipment?.priorRulesIdentity);
+        if(older.length){
+          const historyLink=el('a','inline-link','查看 0.7.2-4 保存的方案（'+older.length+'）');
+          historyLink.href='#workshop/beforewinter';
+          recordList.append(historyLink);
+        }
+      }
       for(const record of [...editionRecords].reverse()){
         const row=el('div','workshop-record'),name=el('strong');name.textContent=record.name;
         const load=button('载入',()=>{

@@ -1,5 +1,4 @@
 /* Shared masthead and search. Home composition remains in terminal.css. */
-.scroll-motion-toggle{flex:none;align-self:start;font-size:12px;min-height:44px;white-space:nowrap;}
 :is(.site-search-dialog,#detail){overscroll-behavior-y:contain;}
 .site-header:has(.channel-navigation){position:relative;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px;padding:10px 24px;max-width:none;background:var(--deep);border-bottom:1px solid var(--border);box-shadow:none;}
 .site-header:has(.channel-navigation)::after{display:none;}
