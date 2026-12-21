@@ -59,7 +59,7 @@
   function skillTable(term){
     const section=make('section','skill-progression'),table=make('table'),caption=make('caption','','逐级所需经验'),head=make('thead'),titles=make('tr'),body=make('tbody');
     for(const label of ['技能','1级','2级','3级','4级']){const cell=make('th','',label);cell.scope='col';titles.append(cell);}head.append(titles);table.append(caption,head,body);
-    for(const skill of term.skillRows){const row=make('tr'),name=make('th','',skill.name);name.scope='row';row.append(name);for(const value of skill.levels)row.append(make('td','',String(value)));body.append(row);}
+    for(const skill of term.skillRows){const row=make('tr'),name=make('th','',skill.name);name.scope='row';if(['机枪','战斗步枪'].includes(skill.name)&&window.WikiWinter)name.append(window.WikiWinter.badge(false));row.append(name);for(const value of skill.levels)row.append(make('td','',String(value)));body.append(row);}
     section.append(table,make('p','guide-note','每次升级扣除该级门槛，不是累计经验。'));return section;
   }
   function termContent(root,data,term){

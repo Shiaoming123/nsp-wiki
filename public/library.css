@@ -157,3 +157,37 @@ body[data-wiki-channel=library]:not(.seo-page)>main{max-width:1280px;padding-inl
   .handbook-tools-bar .enemy-tools select{padding-inline:6px}
   .handbook-tools-bar .enemy-tools .reference-field:first-child>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 }
+
+.winter-tag{display:inline-flex;vertical-align:middle;white-space:nowrap;align-items:center;gap:4px;margin-inline-start:5px;font:700 11px/1.5 system-ui;letter-spacing:0}
+.winter-tag>span:first-child:not(:last-child){background:#153c35;color:#adebd5;padding:1px 5px;border-radius:3px;box-shadow:inset 0 0 0 1px #528a79}
+.winter-tag .item-new-badge{font-size:10px;line-height:1.55;letter-spacing:.04em;color:#ffe4cb;border-color:#bf695a;background:#732f2b;padding-inline:4px}
+.node-channel .winter-tag{gap:2px;margin-left:3px;font-size:10px}
+.node-channel .winter-tag>span{padding-inline:3px}
+.home-lead .winter-entry{color:#c8eee3;font-size:13px;letter-spacing:.08em;text-decoration:none;border-bottom:1px dashed #91bdb0}
+.home-lead .winter-entry:hover{color:#fff3cb}
+.wiki-home .home-lead>.kicker:before{background:repeating-linear-gradient(115deg,#db7166 0 4px,#f6e5c5 4px 7px,#34795f 7px 11px,#f6e5c5 11px 14px)}
+.winter-toggle.secondary-button{font-size:12px;white-space:nowrap;min-height:36px;padding:6px 10px}
+.home-lead .winter-toggle{position:absolute;right:12px;top:12px;background:#0c201ed9;color:#d9eee8;border:1px solid #78ad9d80}
+.winter-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;user-select:none;z-index:24;contain:strict}
+.winter-snow i{position:absolute;top:-20px;font:normal 13px/1 system-ui;color:#e6fbff;opacity:.45;animation:winter-fall linear infinite}
+.winter-snow i:empty{width:3px;height:3px;background:#ebffff;border-radius:50%;opacity:.38}
+.winter-snow i:nth-child(3n+2){opacity:.23;filter:blur(.7px)}
+.winter-snow i:nth-child(4n){--drift:-38px}
+@keyframes winter-fall{0%{transform:translate3d(0,0,0)}45%{transform:translate3d(var(--drift,44px),48vh,0) rotate(80deg)}100%{transform:translate3d(-12px,calc(100vh + 40px),0) rotate(185deg)}}
+@media(max-width:700px){.winter-snow i:nth-child(n+25){display:none}.home-lead .winter-toggle{top:8px;right:8px}.home-lead>.kicker .winter-entry{letter-spacing:0}.wiki-home .home-lead>.kicker{gap:6px;letter-spacing:.04em;min-height:28px}}
+@media(prefers-reduced-motion:reduce),print{.winter-snow{display:none}}
+.winter-snow[hidden]{display:none}
+
+/* The bank meets the card border at y=16. Only its silhouette changes. */
+body .snowbank{position:relative;overflow:visible}
+body .snowbank::after,body .reference-card.snowbank::after{
+  content:"";display:block;border:0;pointer-events:none;position:absolute;z-index:1;
+  inset:-16px auto auto var(--bank-left);width:var(--bank-width);height:22px;
+  background:linear-gradient(#f5ffff 0 12px,#daedf0 12px 15px,#aacdd5 15px 17px,#85aeb7 17px);
+  clip-path:var(--bank-last);
+}
+@media(prefers-reduced-motion:no-preference){
+  .winter-falling .snowbank::after{animation:winter-settle var(--settle-time) steps(7,end) both}
+}
+@keyframes winter-settle{from{clip-path:var(--bank-first)}to{clip-path:var(--bank-last)}}
+.reference-item-card .item-name:has(.winter-tag){display:block;overflow:visible;height:auto;min-height:4.2em}

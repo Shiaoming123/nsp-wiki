@@ -117,7 +117,7 @@
       try{
         const index=await searchIndex();if(ticket!==serial||!surface.isConnected)return;
         const words=q.split(/\s+/),found=index.filter(x=>(!scope.value||x.channel===scope.value)&&words.every(w=>x.text.includes(w))).sort((a,b)=>Number(b.name.toLocaleLowerCase()===q)-Number(a.name.toLocaleLowerCase()===q)||Number(b.name.toLocaleLowerCase().startsWith(q))-Number(a.name.toLocaleLowerCase().startsWith(q))||a.name.localeCompare(b.name,'zh-CN'));
-        const next=document.createDocumentFragment();for(const item of found.slice(0,24)){const a=make('a','site-search-result');a.href=item.route;a.append(make('strong','',item.name),make('small','',item.type));next.append(a);}results.replaceChildren(next);setState(found.length?'ready':'empty');
+        const next=document.createDocumentFragment();for(const item of found.slice(0,24)){const a=make('a','site-search-result');a.href=item.route;a.append(make('strong','',item.name),make('small','',item.type));if(item.fresh && window.WikiWinter)a.firstChild.append(window.WikiWinter.badge(item.holiday));next.append(a);}results.replaceChildren(next);setState(found.length?'ready':'empty');
         status.textContent=found.length?`找到 ${found.length} 项${found.length>24?'，先显示前 24 项，可继续输入缩小范围':''}`:'没有找到，试试更短的名称或切换到全站。';
       }catch(error){if(ticket===serial&&surface.isConnected){results.replaceChildren();setState('error');status.textContent=error.message+'，请修改关键词或切换范围重试。';}}
     }
@@ -141,6 +141,7 @@
     if(root.querySelector('.wiki-home'))return;
     const template=document.getElementById('home-template');
     root.replaceChildren(template?template.content.cloneNode(true):make('p','status error','首页暂时无法读取，请使用上方频道进入攻略。'));
+    window.WikiWinter?.mount?.();
     const surface=root.querySelector('[data-search-surface]');if(surface)installSearch(surface);
     for(const img of root.querySelectorAll('.home-video-cover img[data-portrait]')){
       img.addEventListener('error',()=>{

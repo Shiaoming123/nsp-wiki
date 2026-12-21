@@ -1,10 +1,260 @@
 {
   "schemaVersion": 1,
   "currentInstallation": {
-    "buildId": "26969493",
-    "note": "本次核对了物品来源、地图放置与任务条件。其他栏目以各自标注的版本为准。"
+    "buildId": "27567733",
+    "note": "已核对冬季活动、置换配方、物品、武器接口和技能。公告的修复效果未作实机验证，工坊模拟保留旧版规则。"
   },
   "records": [
+    {
+      "id": "wiki-20261221-winter",
+      "kind": "wiki",
+      "date": "2026-12-21",
+      "version": "20261221-winter",
+      "title": "冬季礼物与市场置换",
+      "publication": "主站版本 20261221-winter",
+      "verification": "游戏配置与程序集静态核对",
+      "verifiedBuild": "27567733",
+      "summary": "新增 32 件物品、14 个节日任务和 77 条置换配方。查材料时可以直接看交给谁、能换几次、哪天截止。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "quests",
+          "title": "从市场开始过节",
+          "after": "先完成「策应科的邀请」进入市场，再找塔斯克。任务图补齐装饰圣诞树、修复鹿车和节日讨伐，列出材料、奖励与后续置换。",
+          "links": [
+            {
+              "label": "装饰圣诞树",
+              "route": "#quest/DecorateTheChristmasTree_Wire"
+            },
+            {
+              "label": "修复鹿车",
+              "route": "#quest/FixTheDeerBike_CollectTool"
+            },
+            {
+              "label": "塔斯克",
+              "route": "#npc/NPC_Task_Christmas"
+            }
+          ]
+        },
+        {
+          "module": "items",
+          "title": "置换日期别看错",
+          "after": "60 条常驻，17 条节日限定。按本机配置，15 条到 1 月 15 日，黄霸天的薄荷和圣诞精灵拐杖糖分别到 16 日和 17 日。塔斯克的两条还要先完成任务，建议尽早兑换。",
+          "links": [
+            {
+              "label": "市场置换",
+              "route": "#recipes"
+            },
+            {
+              "label": "薄荷拐杖糖",
+              "route": "#recipe/barter08_huang_xmas_mint"
+            },
+            {
+              "label": "驯鹿狩猎包",
+              "route": "#recipe/barter08_christmas_reindeerBag"
+            }
+          ]
+        },
+        {
+          "module": "enemies",
+          "title": "节日敌人与掉落",
+          "after": "补充节日敌怪及其掉落，追踪节日装饰材料。",
+          "links": [
+            {
+              "label": "敌怪图鉴",
+              "route": "#enemies"
+            }
+          ]
+        },
+        {
+          "module": "workshop",
+          "title": "武器分类与接口",
+          "after": "图鉴按新版本调整三把枪与相关配件，技能手册列出十二项被动。工坊模拟仍按原有规则计算，方便继续查看旧配装。",
+          "links": [
+            {
+              "label": "老兵 LM",
+              "route": "#item/reciver_RSLM"
+            },
+            {
+              "label": "技能成长",
+              "route": "#mechanic/skill-growth"
+            }
+          ]
+        },
+        {
+          "module": "items",
+          "title": "物品与商店",
+          "after": "补齐新物品图标，更新逆向微末堆叠、四种武器盲盒重量和任务解锁的商品。",
+          "links": [
+            {
+              "label": "逆向微末",
+              "route": "#item/material_RDPowder"
+            },
+            {
+              "label": "商人",
+              "route": "#npcs"
+            }
+          ]
+        },
+        {
+          "module": "wiki",
+          "title": "手册换上冬装",
+          "after": "圣诞内容带有雪花标签，本版新增条目标记为 NEW。首页和节日卡片会慢慢积雪。可在首页或页脚关闭飘雪，设置保存在当前浏览器。",
+          "links": [
+            {
+              "label": "冬季礼物",
+              "route": "#home"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "game-073-2",
+      "kind": "game",
+      "date": "2026-12-21",
+      "version": "0.7.3-2",
+      "title": "冬季活动修复与优化",
+      "publication": "游戏补丁",
+      "verification": "Steam 开发组公告",
+      "verifiedBuild": null,
+      "summary": "修正拐杖糖的手持外观、状态残留特效、置换心愿单图标和武器技能文本。",
+      "source": {
+        "label": "Steam 官方原文",
+        "url": "https://steamcommunity.com/games/3299050/announcements/detail/430820323235988788?l=schinese",
+        "announcementId": "1852363463747262",
+        "publishedAt": 1797850384,
+        "noticeAliases": [
+          "430820323235988788"
+        ]
+      },
+      "changes": [
+        {
+          "module": "items",
+          "title": "节日武器",
+          "after": "部分拐杖糖拿在手里会显示成撬棍的问题已列入本次修复。",
+          "links": [
+            {
+              "label": "物品图鉴",
+              "route": "#items"
+            }
+          ]
+        },
+        {
+          "module": "other",
+          "title": "界面与文本",
+          "after": "修正状态结束后未消失的特效、部分置换项目的心愿单图标大小、机枪与战斗步枪技能分类缺少翻译及文本格式问题。",
+          "links": [
+            {
+              "label": "技能成长",
+              "route": "#mechanic/skill-growth"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "game-073",
+      "kind": "game",
+      "date": "2026-12-21",
+      "version": "0.7.3",
+      "title": "冬季礼物更新",
+      "publication": "游戏补丁",
+      "verification": "Steam 开发组公告",
+      "verifiedBuild": null,
+      "summary": "市场迎来圣诞活动，六位商人开放配方置换。机枪和战斗步枪增加专属被动，狙击步枪技能调整。",
+      "source": {
+        "label": "Steam 官方原文",
+        "url": "https://store.steampowered.com/news/app/3299050/view/430820323235988663?l=schinese",
+        "eventId": "430820323235988663",
+        "announcementId": "430820323235988664",
+        "noticeAliases": [
+          "1852363463746943"
+        ],
+        "publishedAt": 1797844065
+      },
+      "changes": [
+        {
+          "module": "quests",
+          "title": "塔斯克的圣诞树",
+          "after": "完成通讯建立、初步勘察、活死人之夜、解脱、区域短途通信：土特产、策应科的邀请后进入市场。帮塔斯克装饰圣诞树，带回安全屋摆放后每天可收到礼物，节后仍有效。活动预计至 2027 年 1 月 16 日，已完成任务保留，未完成进度重置。",
+          "links": [
+            {
+              "label": "装饰圣诞树",
+              "route": "#quest/DecorateTheChristmasTree_Wire"
+            }
+          ]
+        },
+        {
+          "module": "enemies",
+          "title": "节日掉落与敌人听觉",
+          "after": "节日装扮的敌人会掉落活动物资。敌人会对投掷物声音作出反应，隔墙时仍可能听到干员。手雷和燃烧瓶的落点更靠近准星，破片手雷引信缩短。",
+          "links": [
+            {
+              "label": "敌怪",
+              "route": "#enemies"
+            }
+          ]
+        },
+        {
+          "module": "items",
+          "title": "以物易物与心愿单",
+          "after": "市场商人接受指定物资，探索结束后刷新次数。右键可标记物品，工作台、研究台和营造界面支持批量标记材料，任务物品显示已有与所需数量。",
+          "links": [
+            {
+              "label": "市场置换",
+              "route": "#recipes"
+            }
+          ]
+        },
+        {
+          "module": "workshop",
+          "title": "枪械与技能",
+          "after": "沃尔夫 T1A1 和 T1A1C 归入战斗步枪，红星老兵 LM 归入机枪。相应枪管、弹匣等接口调整，老兵 74U 例外。狙击步枪强化瞄准、弱点与原生口径加成。",
+          "links": [
+            {
+              "label": "技能成长",
+              "route": "#mechanic/skill-growth"
+            },
+            {
+              "label": "沃尔夫 T1A1",
+              "route": "#item/reciver_WOLF_T1C"
+            }
+          ]
+        },
+        {
+          "module": "items",
+          "title": "负重和补货",
+          "after": "逆向微末单组上限从 15 提到 99。长枪械、短枪械、长近战、短近战盲盒重量分别调整到 6000、3000、2500、1500。多项任务的商店库存和采购协议组合包调整。",
+          "links": [
+            {
+              "label": "商人",
+              "route": "#npcs"
+            }
+          ]
+        },
+        {
+          "module": "maps",
+          "title": "探索与操作",
+          "after": "味享大厦货梯、总裁电梯每次探索只需刷卡一次。按住 Shift 和鼠标左键划过物品可连续转移，换安全箱或钥匙串可保留内容。背包显示余额，地图加载和渲染也有优化。",
+          "links": [
+            {
+              "label": "地图",
+              "route": "#maps"
+            }
+          ]
+        },
+        {
+          "module": "other",
+          "title": "修复与文字",
+          "after": "涉及监控盲窗、近战攻击、违禁兽药重复使用、搜刮同步、任务已读、长剑消音器与枪口显示、雪山电网等问题。财务记录任务注明目标楼层，射手步枪统一称狙击步枪。",
+          "links": []
+        }
+      ]
+    },
     {
       "id": "wiki-20261219-log",
       "kind": "wiki",

@@ -61,7 +61,8 @@ const moduleData={items,quests,enemies,npcs,recipes,mirror,corruption,workshop:r
 function versionLabel(section){
   if(section==='quests')return questGuide.versionNote(quests);
   const meta=moduleData[section]?.meta;if(!meta)return '';
-  if(meta.currentReview)return meta.currentReview.note;
+  if(meta.winterUpdate || meta.barterBuild)return '冬季更新相关资料静态核对至 EA Build '+(meta.winterUpdate?.buildId || meta.barterBuild)+'，其余沿用各条目原版本';
+  if(meta.currentReview?.note)return meta.currentReview.note;
   if(meta.acquisitionBuildId)return `基础资料 EA Build ${meta.buildId}；获取来源及公告相关变更静态核对 Build ${meta.acquisitionBuildId}，其他字段保留原核验版本`;
   return `EA Build ${meta.buildId}`+(meta.partialUpdate?`；Build ${meta.partialUpdate.buildId} 局部更新：${meta.partialUpdate.scope}（未实机验证）`:'');
 }
@@ -99,7 +100,9 @@ function indexRecords(records,kind,type,name='name'){
     const section={item:'items',quest:'quests',enemy:'enemies',npc:'npcs',recipe:'recipes',affix:'corruption',mechanic:'mechanics'}[kind]||kind;
     const channel=WikiNav.data.channels.find(c=>c.sections.some(s=>s.id===section));
     const badge=r.appendix?'资料附录 · '+r.availability:r.availability||r.sourceTag?.label;
-    searchIndex.push({name:plain(r[name]),text:plain([r[name],badge||'',r.summary||'',r.subcategory||'',newItems.includes(r)?'NEW 本版新增':'',...(r.aliases||[])].join(' ')).toLocaleLowerCase(),type:[type,kind==='item'&&r.subcategory,newItems.includes(r)&&'NEW',badge].filter(Boolean).join(' · '),channel:channel?.id||'',route:'/#'+kind+'/'+encodeURIComponent(r.id)});
+    const holiday=isHoliday(r);
+    const fresh=holiday||newItems.includes(r)||r.kind==='barter';
+    searchIndex.push({holiday,fresh,name:plain(r[name]),text:plain([r[name],badge||'',r.summary||'',r.subcategory||'',holiday?'圣诞 冬季礼物 NEW 本版新增':fresh?'NEW 本版新增':'',...(r.aliases||[])].join(' ')).toLocaleLowerCase(),type:[type,kind==='item'&&r.subcategory,badge].filter(Boolean).join(' · '),channel:channel?.id||'',route:'/#'+kind+'/'+encodeURIComponent(r.id)});
   }
 }
 const mechanicEntries=mechanics.mechanics.filter(t=>t.id!=='magic-hat-three'),hatExample=mechanics.mechanics.find(t=>t.id==='magic-hat-three');
@@ -157,8 +160,14 @@ function listing(records, kind) {
   }
   return listingRows(records,kind);
 }
+function isHoliday(r){return r.introducedIn==='0.7.3'||r.rulesBuild==='27567733'||r.role==='圣诞活动'||r.id==='NPC_Task_Christmas'||r.kind==='barter'&&r.availability==='节日限定';}
+function listingBadge(r){
+  const holiday=isHoliday(r);
+  if(!holiday && r.kind!=='barter' && !newItems.includes(r))return '';
+  return '<span class="winter-tag">'+(holiday?'<span>❄ 圣诞</span>':'')+'<span class="item-new-badge">NEW</span></span>';
+}
 function listingRows(records,kind){
-  return `<ul class="reading-list">${records.map(r=>`<li>${r.icon||r.image?`<img src="/${esc(r.icon||r.image)}" alt="${esc(plain(r.name||r.title||r.subcategory||'物品'))}" width="48" height="48" loading="lazy" decoding="async">`:''}${link(route(kind,r.id),(r.name||r.title||r.subcategory||'物品')+(kind==='enemies'&&enemyVariants.has(r.id)?' · '+enemyVariants.get(r.id).facts.join(' · '):''))}${r.availability||r.sourceTag?.label?' <span class="item-source-badge">'+esc(r.availability||r.sourceTag.label)+'</span>':''}${kind==='items'&&newItems.includes(r)?' <span class="item-new-badge">NEW</span>':''}</li>`).join('')}</ul>`;
+  return `<ul class="reading-list">${records.map(r=>`<li>${r.icon||r.image?`<img src="/${esc(r.icon||r.image)}" alt="${esc(plain(r.name||r.title||r.subcategory||'物品'))}" width="48" height="48" loading="lazy" decoding="async">`:''}${link(route(kind,r.id),(r.name||r.title||r.subcategory||'物品')+(kind==='enemies'&&enemyVariants.has(r.id)?' · '+enemyVariants.get(r.id).facts.join(' · '):''))}${r.availability||r.sourceTag?.label?' <span class="item-source-badge">'+esc(r.availability||r.sourceTag.label)+'</span>':''}${listingBadge(r)}</li>`).join('')}</ul>`;
 }
 function intro(title, copy, hash) {return `<h1>${esc(title)}</h1><p class="description">${esc(copy)}</p><p>${link('/'+hash,'进入交互页面')}</p>`;}
 async function snapshot(page, selector, promoteTitle=true) {

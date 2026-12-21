@@ -65,7 +65,7 @@
     return Boolean(currentVersion && item.introducedIn === currentVersion);
   }
   function newItemBadge(item) {
-    const badge = el('span', 'item-new-badge', 'NEW');
+    const badge = window.WikiWinter?.badge(item.introducedIn === '0.7.3') || el('span', 'item-new-badge', 'NEW');
     badge.title = item.introducedIn + ' 新增物品';
     return badge;
   }
@@ -149,6 +149,7 @@
       const itemName = el('span', 'item-name', item.name || item.subcategory || '物品');
       if (isNewItem(item)) {
         itemName.append(' ', newItemBadge(item));
+        if (item.introducedIn === '0.7.3') window.WikiWinter?.drift?.(button, item.id);
         button.setAttribute('aria-label', button.getAttribute('aria-label') + '，本版新增');
       }
       const source = sourceBadge(item);
@@ -607,7 +608,7 @@
   window.Wiki = {get data(){return state.data;}, el, art, getItem, plainText, openNewItems, isNewItem, newItemBadge, itemDetails, readItemMapLocations, itemEffects, showItem, closeDetail, nativeStat, sortItems, sortValue};
   fetch('data/items.json',{cache:'no-cache'}).then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); }).then(data => {
     if (!Array.isArray(data.items) || !Array.isArray(data.categories)) throw new Error('资料格式不正确');
-    state.data = data; itemIndex=new Map([...(data.archivedItems||[]),...data.items].map(i=>[String(i.id),i]));itemSearch=new Map(data.items.map(i=>[i.id,plainText([i.name,...(i.aliases||[]),i.id,i.description,i.subcategory,isNewItem(i)?'NEW 本版新增':''].filter(Boolean).join(' ')).toLocaleLowerCase()]));categoryGroups=new Map();data.items.forEach(i=>{if(!categoryGroups.has(i.category))categoryGroups.set(i.category,[]);categoryGroups.get(i.category).push(i);});const newItems = data.items.filter(isNewItem); if (newItems.length) categoryGroups.set('new', newItems); const meta = data.meta || {}; $('edition').textContent = (meta.edition==='EA'?'EA 物品 · '+(meta.currentReview?'静态复核 Build '+meta.currentReview.buildId:meta.acquisitionBuildId?'来源核对 Build '+meta.acquisitionBuildId:'Build '+meta.buildId):meta.version) || '资料版本待核实'; $('total-count').textContent = `${data.items.length} 件物品`;
+    state.data = data; itemIndex=new Map([...(data.archivedItems||[]),...data.items].map(i=>[String(i.id),i]));itemSearch=new Map(data.items.map(i=>[i.id,plainText([i.name,...(i.aliases||[]),i.id,i.description,i.subcategory,isNewItem(i)?'NEW 本版新增 圣诞':''].filter(Boolean).join(' ')).toLocaleLowerCase()]));categoryGroups=new Map();data.items.forEach(i=>{if(!categoryGroups.has(i.category))categoryGroups.set(i.category,[]);categoryGroups.get(i.category).push(i);});const newItems = data.items.filter(isNewItem); if (newItems.length) categoryGroups.set('new', newItems); const meta = data.meta || {}; $('edition').textContent = (meta.edition==='EA'?'EA 物品 · '+(meta.currentReview?'静态复核 Build '+meta.currentReview.buildId:meta.acquisitionBuildId?'来源核对 Build '+meta.acquisitionBuildId:'Build '+meta.buildId):meta.version) || '资料版本待核实'; $('total-count').textContent = `${data.items.length} 件物品`;
     document.title = '查无此地攻略：物品、任务、敌怪与地图 | NSP Wiki'; $('updated-at').textContent = meta.updatedAt ? `资料更新：${meta.updatedAt}` : '静态资料手册';
     const versionNotes=$('version-notes');if(versionNotes&&Array.isArray(meta.mechanismUpdates)){versionNotes.querySelector('ul').replaceChildren(...meta.mechanismUpdates.map(note=>el('li','',note)));versionNotes.hidden=!meta.mechanismUpdates.length;}
     fetch('data/updates.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('更新档案暂时无法读取');return r.json();}).then(d=>window.WikiUpdates.renderSummary($('updates-summary'),d)).catch(()=>{const summary=$('updates-summary');summary.replaceChildren(el('a','inline-link','查看更新档案'));summary.firstChild.href='#updates';summary.hidden=false;});

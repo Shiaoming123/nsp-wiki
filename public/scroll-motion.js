@@ -80,3 +80,121 @@
   window.WikiScrollMotion={cancel,setEnabled,get enabled(){return enabled;},get active(){return !!active;}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
 })();
+
+// The badge is also used while rendering static reading pages.
+(() => {
+  function badge(holiday) {
+    const tag = document.createElement('span');
+    tag.className = 'winter-tag';
+    if (holiday) {
+      const season = document.createElement('span');
+      season.textContent = '❄ 圣诞';
+      tag.append(season);
+    }
+    const fresh = document.createElement('span');
+    fresh.className = 'item-new-badge';
+    fresh.textContent = 'NEW';
+    tag.append(fresh);
+    return tag;
+  }
+  window.WikiWinter = {badge};
+  if (window.WIKI_STATIC_BUILD || Date.now() >= Date.parse('2027-01-18T00:00:00+08:00')) return;
+  // Seed the shape from the record so filtering and reordering don't move the snow.
+  function drift(card, id, wide = false) {
+    let seed = 2166136261;
+    for (const c of id) seed = Math.imul(seed ^ c.charCodeAt(0), 16777619);
+    const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+    const n = wide ? 76 : 38;
+    const count = (wide ? 5 : 2) + Math.floor(random() * 3);
+    const peaks = Array.from({length:count}, (_, i) => ({
+      center:(i + .15 + random() * .7) / count,
+      width:(.17 + .35 * random()) / count,
+      height:3 + random() * (wide ? 11 : 6),
+      initial:.28 + .56 * random()
+    }));
+    const first = [], last = [], underside = [];
+    // Sample overlapping Gaussian drifts and quantize to pixel steps.
+    for (let i = 0; i < n; i++) {
+      const x = (i + .5) / n;
+      let early = 0, full = 0;
+      for (const p of peaks) {
+        const h = p.height * Math.exp(-.5 * ((x - p.center) / p.width) ** 2);
+        full += h;
+        early += h * p.initial;
+      }
+      const taper = Math.min(1, x * 10, (1 - x) * 10);
+      const grain = random() * 1.3 - .65;
+      const level = h => 16 - Math.max(0, Math.min(16, 2 * Math.round((h + grain) * taper / 2)));
+      const left = (100 * i / n).toFixed(2) + '% ', right = (100 * (i + 1) / n).toFixed(2) + '% ';
+      first.push(left + level(early) + 'px', right + level(early) + 'px');
+      last.push(left + level(full) + 'px', right + level(full) + 'px');
+      const lip = 17 + (full > 4 && random() < .18 ? 1 + Math.floor(random() * 4) : 0);
+      underside.push(left + lip + 'px', right + lip + 'px');
+    }
+    underside.reverse();
+    const polygon = points => 'polygon(' + points.concat(underside).join(',') + ')';
+    const width = 48 + Math.floor(random() * 46);
+    card.style.setProperty('--bank-width', width + '%');
+    card.style.setProperty('--bank-left', Math.floor(random() * (99 - width)) + '%');
+    card.style.setProperty('--bank-first', polygon(first));
+    card.style.setProperty('--bank-last', polygon(last));
+    card.style.setProperty('--settle-time', (28 + Math.floor(random() * 35)) + 's');
+    card.classList.add('snowbank');
+  }
+  window.WikiWinter.drift = drift;
+  function start() {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const key = 'nsp-winter-snow';
+
+    let enabled = true;
+    try { enabled = localStorage.getItem(key) !== 'off'; } catch {}
+    const snow = document.createElement('div');
+    snow.className = 'winter-snow';
+    snow.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 52; i++) {
+      const flake = document.createElement('i');
+      flake.style.left = (i * 61.8 % 100) + '%';
+      flake.style.animationDuration = (13 + i * 7 % 16) + 's';
+      flake.style.animationDelay = -(i * 3.79 % 29) + 's';
+      if (i % 6 === 0) flake.textContent = '❄';
+      snow.append(flake);
+    }
+    document.body.append(snow);
+    const buttons = new Set();
+    function sync() {
+      snow.hidden = !enabled || motion.matches || document.hidden;
+      document.documentElement.classList.toggle("winter-falling", !snow.hidden);
+      for (const button of buttons) {
+        if (!button.isConnected) { buttons.delete(button); continue; }
+        button.textContent = motion.matches ? '飘雪已暂停' : enabled ? '关闭飘雪' : '开启飘雪';
+        button.disabled = motion.matches;
+        button.title = motion.matches ? '跟随系统减少动态效果设置' : '全站飘雪';
+      }
+    }
+    function addButtons() {
+      for (const card of document.querySelectorAll('.home-lead,.home-quick a,.home-articles-banner')) {
+        if (!card.classList.contains('snowbank')) drift(card, card.getAttribute('href') || card.className, !card.matches('a'));
+      }
+      for (const host of document.querySelectorAll('body > footer, .home-lead')) {
+        if (host.querySelector('.winter-toggle')) continue;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'winter-toggle secondary-button';
+        button.onclick = () => {
+          enabled = !enabled;
+          try { localStorage.setItem(key, enabled ? 'on' : 'off'); } catch {}
+          sync();
+        };
+        host.append(button);
+        buttons.add(button);
+      }
+      sync();
+    }
+    motion.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
+    window.WikiWinter.mount = addButtons;
+    addButtons();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true});
+  else start();
+})();

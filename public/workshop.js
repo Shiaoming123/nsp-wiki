@@ -80,6 +80,7 @@ export function mountWorkshop(root, mode='current') {
     const basis=el('p','workshop-basis');for(const text of ['EA','腐化进度 100%','效果倍率 1'])basis.append(el('span','',text));heading.append(el('h1','','武器工坊'),basis);
     const versionNotice=el('aside','guide-note workshop-version-note');
     versionNotice.append(el('p','',data.meta.latestReview.notice));
+    if(mode==='current')versionNotice.append(el('p','','0.7.3 新增装备与接口变化请查物品图鉴。试装仍使用 0.7.2-4 规则，T1A1、T1A1C 和老兵 LM 的配件兼容性可能与游戏不同。'));
     const versionLinks=el('div','related-links');
     const editionLink=el('a','inline-link',legacy?'切到现行试装':'查看旧版试装');
     editionLink.href=legacy?'#workshop':'#workshop/legacy';

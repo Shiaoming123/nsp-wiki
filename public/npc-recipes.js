@@ -29,7 +29,9 @@
       if (data.meta?.edition !== 'EA' || !/^\d+$/.test(data.meta.buildId) || !Array.isArray(data[kind])) throw Error(labels[kind] + '格式不完整');
       const ids = new Set();
       for (const row of data[kind]) {
-        if (!row.id || !row.name || ids.has(row.id) || row.sourceBuild !== data.meta.buildId) throw Error(labels[kind] + '条目身份不完整');
+        const expectedBuild = kind === 'recipes' && row.kind === 'barter' ? data.meta.barterBuild
+          : kind === 'npcs' && row.id === 'NPC_Task_Christmas' ? data.meta.winterUpdate?.buildId : data.meta.buildId;
+        if (!row.id || !row.name || ids.has(row.id) || !/^\d+$/.test(expectedBuild) || row.sourceBuild !== expectedBuild) throw Error(labels[kind] + '条目身份不完整');
         ids.add(row.id);
         if (kind === 'recipes' && (![row.inputs, row.outputs, row.requirements, row.unlock, row.pendingNotes].every(Array.isArray) || !data.categories.some(c => c.id === row.kind))) throw Error('配方字段不完整');
         if (kind === 'npcs' && row.image && (!/^(?:assets|icons)\/[\w./-]+\.(?:png|webp)$/.test(row.image) || row.image.split('/').includes('..'))) throw Error('NPC 配图路径不完整');
@@ -57,6 +59,12 @@
       list.append(li);
     }
     body.append(list);
+  }
+  function winterBadge(host, record) {
+    const task = record.id === 'NPC_Task_Christmas';
+    if (!task && record.kind !== 'barter') return;
+    const badge = window.WikiWinter?.badge(task || record.requirements.some(rule => rule.type === 'date'));
+    if (badge) host.append(badge);
   }
   function showNpc(body, npc) {
     const hero = el('div', 'npc-profile' + (npc.image ? '' : ' npc-profile-text'));
@@ -132,7 +140,7 @@
     if (related.length) {
       section(body, '相关配方'); const list = el('ul', 'recipe-unlocks');
       for (const r of related) {
-        const row = el('li'); row.append(link(r.name, route('recipes', r.id)));
+        const row = el('li'); row.append(link(r.name, route('recipes', r.id))); winterBadge(row, r);
         for (const source of (npc.recipeLinks || []).filter(x => x.recipeId === r.id)) {
           const quest = npc.quests.find(q => q.id === source.questId);
           const text = [quest?.name, source.stage, source.relationship].filter(Boolean).join(' · ');
@@ -150,7 +158,7 @@
     body.append(el('p', 'description', recipe.description));
     if (recipe.station) body.append(el('p', 'recipe-station', recipe.station.label));
     if (recipe.inputs.length) {
-      section(body, recipe.kind === 'research' ? '研究消耗' : recipe.kind === 'construction' ? '建造／升级消耗' : '基础材料');
+      section(body, recipe.kind === 'barter' ? '交付物资' : recipe.kind === 'research' ? '研究消耗' : recipe.kind === 'construction' ? '建造／升级消耗' : '基础材料');
       materials(body, recipe.inputs);
     }
     if (recipe.outputs.length) {
@@ -195,7 +203,7 @@
     body.dataset.readingLayout = kind === 'recipes' || (!record.shops.length && !record.shopUnlocks?.length) ? 'compact' : 'wide';
     const title = el('h2', '', record.name); title.id = 'detail-title';
     const heading = el('div', 'reference-detail-heading reference-heading');
-    heading.append(el('p', 'detail-tag', labels[kind]), title);
+    heading.append(el('p', 'detail-tag', labels[kind]), title); winterBadge(heading.firstElementChild, record);
     const actions = el('div', 'reference-actions');
     actions.append(link('打开完整攻略页', '/' + kind + '/' + encodeURIComponent(record.id) + '/', 'static-guide-link'));
     const feedback = link('反馈与补充', '#feedback', 'npc-feedback-link');
@@ -278,6 +286,8 @@
         if (kind === 'npcs' && r.image) { const img = el('img'); img.src = '/' + r.image; img.alt = r.name; img.width = 200; img.height = 240; img.loading = 'lazy'; img.decoding = 'async'; card.append(img); }
         if (kind === 'npcs' && !r.image) card.classList.add('npc-card-text');
         const content = el('div'); content.append(el('p', 'detail-tag', kind === 'npcs' ? r.role : data.categories.find(c => c.id === r.kind).name), el('h2', '', r.name));
+        winterBadge(content.firstElementChild, r);
+        if (r.id === 'NPC_Task_Christmas' || (r.kind === 'barter' && r.availability === '节日限定')) window.WikiWinter?.drift?.(card, r.id);
         if(r.availability)content.append(el('span','item-source-badge',r.availability));
         if (kind === 'npcs') {
           const location = r.kind === 'contact' ? '终端联络' : r.locations.map(l => l.label).join('、');
