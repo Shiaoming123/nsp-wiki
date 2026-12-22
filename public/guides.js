@@ -272,7 +272,7 @@
     for(const enemy of list){const variant=enemyVariants.get(enemy.id);const card=link('',`#enemy/${encodeURIComponent(enemy.id)}`);card.className='enemy-card reference-card reference-enemy-card';if(enemy.image)card.append(window.Wiki.art(enemy.image,'enemy-art'));card.append(el('h2','',enemy.name));winterBadge(card,enemy);if(enemy.availability)card.append(el('span','item-source-badge',enemy.availability));if(enemy.category&&enemy.category!=='暂未分类')card.append(el('p','muted',enemy.category));const locations=(enemy.mapLabels||[]).map(map=>map.label).filter(Boolean).join(' / ');const {positions}=enemyPositions(enemy);if(locations&&!positions.size)card.append(el('p','enemy-location',locations));if(variant){const info=el('div','enemy-variant');info.append(el('span','',variant.facts.join(' · ')));card.insertBefore(info,card.querySelector('.muted'));}
       if(!positions.size){$('enemy-grid').append(card);continue;}
       const entry=el('div','enemy-located'),shortcuts=el('div','enemy-shortcuts');
-      shortcuts.append(el('span','','地图定位'));
+      shortcuts.append(el('span','',enemy.spawn.some(text=>/不保证|概率出现/.test(text))?'候选定位':'地图定位'));
       for(const [id,point] of positions){
         const label=point.row.split('（')[0].replace(/ · 时间线 (\d+)/,' $1').replace(' · ',' ');
         const anchor=link(label,enemyMapHref(enemy,id,point));

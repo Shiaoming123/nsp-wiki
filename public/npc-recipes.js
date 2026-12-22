@@ -8,6 +8,11 @@
   let itemOrigin = null;
   const singular = kind => kind === 'npcs' ? 'npc' : 'recipe';
   const route = (kind, id) => '#' + singular(kind) + '/' + encodeURIComponent(id);
+  function locationHref(npc,location) {
+    const {mapId,position:p}=location;
+    if (!mapIds?.has(mapId) || mapId==='Origin00_1951' || !p || ![p.x,p.y,p.z].every(Number.isFinite)) return '';
+    return '#maps/'+encodeURIComponent(mapId)+'/npc/'+encodeURIComponent(npc.id)+'/at/'+p.x+','+p.z;
+  }
   function link(text, href, className = 'inline-link') {
     const a = el('a', className, text); a.href = href; return a;
   }
@@ -88,7 +93,7 @@
       const coords = pos && 'X ' + pos.x.toFixed(1) + ' · Z ' + pos.z.toFixed(1);
       if (mapIds?.has(location.mapId) && location.mapId !== 'Origin00_1951') {
         const base = '#maps/' + encodeURIComponent(location.mapId);
-        body.append(pos ? link('地图定位 · ' + coords, base + '/npc/' + encodeURIComponent(npc.id) + '/at/' + pos.x + ',' + pos.z)
+        body.append(locationHref(npc,location) ? link('地图定位 · ' + coords, locationHref(npc,location))
           : link('打开地图', base));
       } else if (pos) body.append(el('p', 'guide-note', '地图坐标：' + coords));
     }
@@ -294,9 +299,10 @@
         winterBadge(content.firstElementChild, r);
 
         if(r.availability)content.append(el('span','item-source-badge',r.availability));
+        const pins=kind==='npcs' ? r.locations.filter(l=>locationHref(r,l)) : [];
         if (kind === 'npcs') {
           const location = r.kind === 'contact' ? '终端联络' : r.locations.map(l => l.label).join('、');
-          if (location) content.append(el('p', '', location));
+          if (location && !pins.length) content.append(el('p', '', location));
           if (r.services.length) content.append(el('p', 'guide-note', r.services.map(x => x.name).join(' · ')));
         }
         else {
@@ -306,7 +312,18 @@
             content.append(el('p', 'recipe-preview', `${label}：` + parts.map(x => x.name + (x.count == null ? '' : ' ×' + x.count) + (x.probabilistic ? '（概率）' : '')).join('、')));
           }
         }
-        card.append(content); grid.append(card);
+        card.append(content);
+        if (!pins.length) { grid.append(card); continue; }
+        const entry=el('div','npc-located'),bar=el('div','enemy-shortcuts');
+        bar.append(el('span','',pins.length>1?pins[0].label+'定位':'地图定位'));
+        pins.forEach((loc,i)=>{
+          const label=pins.length>1 ? '点位 '+(i+1) : loc.label;
+          const a=link(label,locationHref(r,loc));
+          a.title=loc.label+' · X '+loc.position.x.toFixed(1)+' · Z '+loc.position.z.toFixed(1);
+          a.setAttribute('aria-label','定位'+r.name+' · '+label+' · '+a.title);
+          bar.append(a);
+        });
+        entry.append(card,bar);grid.append(entry);
       }
       if (!rows.length) grid.append(el('p', 'empty', '没有匹配结果，试试清除筛选。'));
     }

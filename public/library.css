@@ -210,8 +210,8 @@ body :is(.detail-top .view-options-button,.view-options-button.is-floating) span
 @media(max-width:700px){body .view-options-button{min-height:44px;padding:0 8px}.site-header:has(.channel-navigation) .brand small{display:none}}
 @media(prefers-reduced-motion:reduce),print{.snow-puff{display:none}}
 
-.enemy-located{display:flex;flex-direction:column;min-width:0;}
-.enemy-located .reference-enemy-card{flex:1;border-bottom:0;border-radius:var(--radius-card) var(--radius-card) 0 0;}
+.npc-located,.enemy-located{display:flex;flex-direction:column;min-width:0;}
+.npc-located .npc-card,.enemy-located .reference-enemy-card{flex:1;border-bottom:0;border-radius:var(--radius-card) var(--radius-card) 0 0;}
 .enemy-shortcuts{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding:8px 12px;background:var(--plate);border:1px solid #526557;border-radius:0 0 var(--radius-card) var(--radius-card);font-size:13px;color:var(--muted);}
 .enemy-shortcuts a.inline-link{display:inline-flex;align-items:center;min-height:32px;padding:0 8px;border:1px solid #557165;border-radius:5px;color:#b4e3ca;text-decoration:none;}
 .enemy-shortcuts a.inline-link:is(:hover,:focus-visible){background:#395449;color:#fff;}

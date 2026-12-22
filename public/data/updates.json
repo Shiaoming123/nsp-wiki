@@ -6,6 +6,38 @@
   },
   "records": [
     {
+      "id": "wiki-20261222-locations",
+      "kind": "wiki",
+      "date": "2026-12-22",
+      "version": "20261222-locations",
+      "title": "图鉴卡片可直接定位敌怪和 NPC",
+      "publication": "主站版本 20261222-locations",
+      "verification": "图鉴与地图标注交叉核对",
+      "verifiedBuild": "27567733",
+      "summary": "从卡片选择地图或点位。小队候选位置可能不生成，普通敌怪仍可通过详情查看分布热区。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "enemies",
+          "title": "初始位置与候选点",
+          "after": "分别显示多条时间线和同一角色的不同站位。位置取自地图配置，角色生成后可能移动。",
+          "links": [
+            {
+              "label": "敌怪图鉴",
+              "route": "#enemies"
+            },
+            {
+              "label": "NPC 图鉴",
+              "route": "#npcs"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "wiki-20261222-revolver",
       "kind": "wiki",
       "date": "2026-12-22",
