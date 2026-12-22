@@ -78,7 +78,7 @@ export function createSilhouettePass(renderer) {
 }
 
 export function mountMapViewer(container, options = {}) {
-  let mapId=options.mapId,poiReady=Promise.resolve(),mapStatus='',routeNotice='',routePoint=null;
+  let mapId=options.mapId,poiReady=Promise.resolve(),mapStatus='',routeNotice='',routePoint=null,npcPin=null;
   const markerFont=getComputedStyle(container).fontFamily;
   const zoomReduced=matchMedia('(prefers-reduced-motion:reduce)');
   let zoomFrameTime=0,atlasZoom=null,atlasZoomFrame=0;
@@ -150,7 +150,7 @@ export function mountMapViewer(container, options = {}) {
     const g=enemyDensity.geometry;g.attributes.position.array.set([xmin,0,zmin,xmax,0,zmin,xmax,0,zmax,xmin,0,zmax]);g.attributes.position.needsUpdate=true;
     const u=x=>(x-x0)/(x1-x0),v=z=>1-(z-z0)/(z1-z0);g.attributes.uv.array.set([u(xmin),v(zmin),u(xmax),v(zmin),u(xmax),v(zmax),u(xmin),v(zmax)]);g.attributes.uv.needsUpdate=true;g.computeBoundingSphere();enemyDensityKey=key;
   }
-  async function toggleEnemies(){
+  async function toggleEnemies(autoOpen=true){
     if(enemyLayer){enemyLayer.toggle();return;}if(enemyLoading)return;
     const buttons=[...host.querySelectorAll('[data-action=enemies]')];buttons.forEach(b=>b.disabled=true);
     enemyLoading=import(new URL('./enemy-layer.js'+new URL(import.meta.url).search,import.meta.url)).then(({mountEnemyLayer})=>{
@@ -159,7 +159,7 @@ export function mountMapViewer(container, options = {}) {
         if(dialog.open&&atlasView){atlasView.center=[entry.position[0],entry.position[2]];atlasView.scale=Math.min(atlasZoomLimit(),Math.max(atlasView.scale,2));drawAtlas();return;}
         setViewMode('overview',false);setFocus(entry.position);if(!entry.polygon)height=targetHeight=Math.min(height,120);invalidate();
       }});
-      enemyLayer.setMap(stats.mapId);enemyLayer.setBounds(activeFloorBounds);enemyLayer.toggle();
+      enemyLayer.setMap(stats.mapId);enemyLayer.setBounds(activeFloorBounds);if(autoOpen)enemyLayer.toggle();
     }).catch(error=>{if(!disposed&&error.name!=='AbortError')tell('敌怪图层暂时无法打开，请重试。');}).finally(()=>{enemyLoading=null;buttons.forEach(b=>b.disabled=false);});
     return enemyLoading;
   }
@@ -409,6 +409,18 @@ export function mountMapViewer(container, options = {}) {
     return [...buckets.values()].map(entries=>({id:entries.length===1?entries[0].point.id:null,ids:entries.map(e=>e.point.id),point:entries[0].point,x:entries.reduce((n,e)=>n+e.x,0)/entries.length,y:entries.reduce((n,e)=>n+e.y,0)/entries.length,position:[entries.reduce((n,e)=>n+e.point.position[0],0)/entries.length,0,entries.reduce((n,e)=>n+e.point.position[2],0)/entries.length]}));
   }
   function drawMarker(ctx,group){const {x,y,point,ids}=group,style=styleFor(point),img=ids.length===1?markerImage(point):null,r=ids.length>1?12:img?15:8;ctx.save();ctx.shadowColor='#0008';ctx.shadowBlur=4;ctx.fillStyle='#1a2721';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=selectedPois.has(point.id)?'#fff0a5':style.color;ctx.lineWidth=selectedPois.has(point.id)?3:1.5;ctx.stroke();if(ids.length>1){ctx.fillStyle='#edf7ef';ctx.font='600 11px '+markerFont;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(ids.length),x,y+.5);}else if(img){const scale=23/Math.max(img.naturalWidth,img.naturalHeight);ctx.drawImage(img,x-img.naturalWidth*scale/2,y-img.naturalHeight*scale/2,img.naturalWidth*scale,img.naturalHeight*scale);}else{ctx.fillStyle=style.color;mark(ctx,x,y,5,style.shape,style.ring);}ctx.restore();}
+  function drawNpcPin(ctx,project,mini=false){
+    if(!npcPin)return;
+    const [x,y]=project(npcPin.position);
+    if(!Number.isFinite(x+y))return;
+    ctx.save();ctx.fillStyle='#ffd77b';ctx.strokeStyle='#14231f';ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(x,y,mini?4:8,0,Math.PI*2);ctx.stroke();ctx.fill();
+    if(!mini){
+      ctx.textAlign='center';ctx.font='bold 14px '+markerFont;
+      ctx.strokeText(npcPin.name,x,y-16);ctx.fillText(npcPin.name,x,y-16);
+    }
+    ctx.restore();
+  }
   function drawOverviewMarkers(){
     overviewMarkers=[];const width=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);if(markerCanvas.width!==width||markerCanvas.height!==h){markerCanvas.width=width;markerCanvas.height=h;}const ctx=markerCanvas.getContext('2d');ctx.clearRect(0,0,width,h);if(!camera)return;
     const project=position=>{const p=new THREE.Vector3(position[0],position[1],-position[2]).project(camera);return p.z< -1.000001||p.z>1.000001?[NaN,NaN]:[(p.x+1)*width/2,(1-p.y)*h/2];};
@@ -420,6 +432,7 @@ export function mountMapViewer(container, options = {}) {
     }
     if(viewMode==='overview'){overviewMarkers=markerGroups(point=>project(point.position)).filter(g=>g.x>=-12&&g.y>=-12&&g.x<=width+12&&g.y<=h+12);for(const group of overviewMarkers)drawMarker(ctx,group);}
     enemyLayer?.draw(ctx,project,{surface:'stage',width,height:h,gpuDensity:true,floorBounds:activeFloorBounds,projectPolygon});
+    drawNpcPin(ctx,project);
     markerCanvas.setAttribute('data-marker-count',String(overviewMarkers.length));
   }
   function refreshPanels(){
@@ -498,6 +511,7 @@ export function mountMapViewer(container, options = {}) {
       if(atlasImage){const b=atlasBounds,[x,y]=toAtlas([b.min[0],0,b.max[2]],{...rect,rotation:0}),w=(b.max[0]-b.min[0])*rect.scale,h=(b.max[2]-b.min[2])*rect.scale;ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(rect.rotation||0);ctx.translate(-canvas.width/2,-canvas.height/2);ctx.translate(x,y+h);ctx.scale(1,-1);ctx.imageSmoothingEnabled=true;ctx.drawImage(atlasImage,0,0,w,h);ctx.restore();}
       for(const group of markerGroups(point=>toAtlas(point.position,rect))){if(group.x>=-12&&group.y>=-12&&group.x<=canvas.width+12&&group.y<=canvas.height+12)drawMarker(ctx,group);}
       enemyLayer?.draw(ctx,position=>toAtlas(position,rect),{surface:canvas===atlasCanvas?'atlas':'mini',width:canvas.width,height:canvas.height,floorBounds:activeFloorBounds});
+      drawNpcPin(ctx,p=>toAtlas(p,rect),canvas===miniCanvas);
       if(footprint.length){ctx.strokeStyle='#a2e5ef';ctx.fillStyle='#a2e5ef18';ctx.lineWidth=1.5;ctx.beginPath();footprint.forEach((p,i)=>{const[x,y]=toAtlas(p,rect);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});ctx.closePath();ctx.fill();ctx.stroke();}
       const[x,y]=toAtlas([focus.x,0,-focus.z],rect);ctx.strokeStyle='#fff3c2';ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.stroke();
     }}
@@ -536,7 +550,7 @@ export function mountMapViewer(container, options = {}) {
       guideButton.title='玩家攻略记录，楼层对应待校准';guideButton.disabled=false;if(open)floorGuide.showDeck();return floorGuide;
     }catch(error){if(disposed||token!==generation)return;guideError='楼层攻略暂时无法读取，请重试。';guideButton.disabled=false;guideButton.textContent='重试楼层导览';guideButton.title=guideError;}
   }
-  async function openLocation({pointId,floor,error},isCurrent){
+  async function openLocation({pointId,floor,error,enemyId,npcId,at},isCurrent){
     const token=generation;
     const current=()=>isCurrent()&&!disposed&&token===generation;
     const reset=message=>{
@@ -549,6 +563,48 @@ export function mountMapViewer(container, options = {}) {
       tell(mapStatus);
     };
     if(!current())return;
+    if(npcPin){npcPin=null;drawAtlas();invalidate();}
+    if(routePoint?.startsWith('enemy:')){enemyLayer?.clearTarget();enemyLayer?.setOpen(false);}
+    if(enemyId||npcId){
+      if(dialog.open)closeAtlas();
+      reset('');showFilters(false);floorGuide?.close({restoreFocus:false});selectPoi(null);
+      let position,name,description;
+      if(enemyId){
+        if(!enemyLayer)await (enemyLoading||toggleEnemies(false));
+        if(!current())return;
+        const result=await enemyLayer?.locate(enemyId,at,current);
+        if(!current())return;
+        if(!result){reset(enemyLayer&&!enemyLayer.metrics().error?'当前地图没有该敌怪的可定位标注，请核对活动日期或生成条件。':'敌怪资料加载失败，请重试。');return;}
+        name=result.name;
+        if(result.entry?.kind==='birth')position=result.entry.position;
+        description=position?'初始候选位置，生成后可能移动':result.count?'分布标注 '+result.count+' 处':'仅游荡生成，无固定坐标';
+        if(result.roaming&&result.count)description+='，也可能游荡生成';
+        enemyLayer.setOpen(!result.count,false);
+      }else{
+        const catalog=await window.NpcRecipes.load('npcs').catch(()=>null);
+        if(!current())return;
+        const npc=catalog?.npcs.find(n=>n.id===npcId);
+        const matches=npc?.locations.filter(l=>l.mapId===stats.mapId&&l.position&&at&&Math.abs(l.position.x-at[0])<=.05001&&Math.abs(l.position.z-at[1])<=.05001);
+        if(matches?.length!==1){reset(catalog?'该地图未找到对应的 NPC 位置。':'NPC 资料加载失败，请重试。');return;}
+        const {x,y,z}=matches[0].position;
+        if(![x,y,z].every(Number.isFinite)){reset('该位置坐标不完整。');return;}
+        position=[x,y,z];name=npc.name;description='NPC 位置';enemyLayer?.setOpen(false);
+      }
+      routePoint=enemyId?'enemy:'+enemyId:'npc:'+npcId;
+      const guide=position&&stats.mapId==='Origin08_1999'?(floorGuide||await loadFloorGuide(token)):null;
+      if(!current())return;
+      const level=guide?.floorAt(position)??null;
+      if(npcId)npcPin={id:npcId,name,position,floor:level};
+      routeNotice=[name,level&&level+'F',description].filter(Boolean).join(' · ');tell(mapStatus);
+      if(level)guide.selectFloor(level);
+      if(fallback){
+        if(position){openAtlas();atlasView.center=[position[0],position[2]];atlasView.scale=Math.min(atlasZoomLimit(),Math.max(atlasView.scale,2));}
+      }else if(!level){
+        setViewMode('overview',false);fitMap();
+        if(position){setFocus(position);height=targetHeight=Math.min(height,100);}
+      }
+      drawAtlas();invalidate();return;
+    }
     if(!pointId){reset(error||'');return;}
     await poiReady;
     if(!current())return;
@@ -595,7 +651,7 @@ export function mountMapViewer(container, options = {}) {
   async function loadPois(data,token){if(!data.pois?.url){refreshPanels();refreshPois();return;}poiIndexPending=true;try{const loaded=await json(resolve(data.pois.url),mapController.signal);if(disposed||generation!==token)return;pois=loaded.points||[];categories=loaded.categories||[];types=loaded.types||[];for(const type of types)if(type.title==='储物箱'||type.title==='医疗箱')highlightTypes.add(type.id);refreshPanels();showFilters(filtersOpen,false);refreshPois();}catch(error){if(error.name!=='AbortError')tell(`点位索引未加载：${error.message}`);}finally{if(generation===token){poiIndexPending=false;invalidate();}}}
   async function changeMap(id) {
     if(disposed)throw aborted();
-    mapId=id;routePoint=null;routeNotice='';poiReady=Promise.resolve();
+    mapId=id;routePoint=null;npcPin=null;routeNotice='';poiReady=Promise.resolve();
     const token=++generation;mapController?.abort();clearDetail();mapController=new AbortController();clearMap();tell('读取地图概览…');const entry=maps.find(map=>map.id===id);if(!entry)throw new Error('地图不存在');
     mapSelect.value=id;
     manifestUrl=new URL(entry.manifest,dataUrl).href;
@@ -733,7 +789,7 @@ export function mountMapViewer(container, options = {}) {
   function dispose() {if(disposed)return;cancelAtlasZoom();enemyLayer?.dispose();enemyLayer=null;disposed=true;if(dialog.open)dialog.close();generation++;controller.abort();mapController?.abort();detailController.abort();observer.disconnect();listeners.forEach(remove=>remove());if(frame)cancelAnimationFrame(frame);frame=0;clearMap();for(const entry of cache.values())entry.value?.dispose();cache.clear();for(const image of markerImages.values())image.onload=null;markerImages.clear();lootData=lootLinks=null;lootTypeIndex.clear();silhouettePass?.dispose();renderer?.dispose();renderer?.forceContextLoss();host.remove();stats.disposed=true;stats.rafPending=0;stats.residentChunks=0;stats.geometries=0;stats.textures=0;}
   function metrics(){let hiddenRoofBatches=0,visibleRoofBatches=0,affectedRoofMeshes=0;const roofId=manifest?.buildings?.find(b=>b.id===selected)?.roofGroupId;for(const group of chunks.values())for(const mesh of group.children)if(mesh.userData.roofGroupId){if(mesh.visible)visibleRoofBatches++;else hiddenRoofBatches++;if(mesh.userData.roofGroupId===roofId)affectedRoofMeshes++;}
     const rect=atlasView&&atlasRect(atlasCanvas),viewBounds=rect?{min:fromAtlas(0,rect.height,rect),max:fromAtlas(rect.width,0,rect)}:null,modelIds=[...visiblePois].filter(id=>poiBodies.has(id));
-    return{...stats,densityUploads,enemyLayer:enemyLayer?.metrics()||null,atlasZoomPending:Boolean(atlasZoom),floorGuide:floorGuide?.metrics()||null,guideError,viewMode,pixelRatio:renderer?.getPixelRatio(),detailPending:pending.size,quality:host.querySelector('[data-control="quality"]').value,residentPacks:[...cache.keys()].filter(key=>key.startsWith('pack:')).length,lowDetailMeshes:[...chunks.values()].flatMap(group=>group.children).filter(mesh=>mesh.userData.lowDetail).length,fallback,readingLight,ambientIntensity:scene?.children.find(child=>child.isAmbientLight)?.intensity,cameraHeight:height,targetHeight,cameraFov:camera?.fov,rotation,rotationDegrees:rotation*90,projection:camera?.isOrthographicCamera?"orthographic":"perspective",pitchDegrees:viewMode==="overview"?90:30,focus:[focus.x,focus.y,-focus.z],exhibit:host.classList.contains('wm-exhibit'),atlasOpen:dialog.open,atlasLoaded:!!atlasImage,atlasError,atlasBounds,atlasView:atlasView?{center:[...atlasView.center],scale:atlasView.scale}:null,atlasViewBounds:viewBounds,atlasZoom:atlasView?.scale,miniBounds,footprint,markerCount:markerPois().length,poiCount:pois.length,filteredPoiCount:pois.length,overviewMarkerIds:overviewMarkers.flatMap(p=>p.ids),overviewClusterCount:overviewMarkers.filter(p=>!p.id).length,poiCategories:categories,poiTypes:types.map(t=>({...t,style:styleFor(t)})),markerStyles:Object.fromEntries(types.map(t=>[t.id,styleFor(t)])),highlightTypeIds:[...highlightTypes],selectedPoiIds:[...selectedPois],highlightPoiIds:pois.filter(isHighlighted).map(p=>p.id),selectedPoi,visiblePoiIds:[...visiblePois],poiLoadPending:poiPending.size+(poiIndexPending?1:0),poiResidentModels:poiBodies.size,poiModelIds:modelIds,nonvisibleCachedPois:[...poiBodies.keys()].filter(id=>!visiblePois.has(id)).length,silhouetteCount:maskGroups.size,maskTargetSize:silhouettePass?.size()||[0,0],outlineCssPixels:2,poiOutlineParts:[...maskGroups.values()].reduce((n,g)=>n+g.children.length,0),selectedModelReady:!selectedPoi||poiBodies.has(selectedPoi),atlasKind:manifest?.atlas?.kind,lodDetail:detail,selectedBuilding:selected,roofMode:mode,hiddenRoofBatches,visibleRoofBatches,hiddenRoofMeshes:hiddenRoofBatches,affectedRoofMeshes,buildings:manifest?.buildings?.length||0,desiredChunks:[...wanted],visibleChunks:[...wanted],wantedCount:wanted.size,nonvisibleCachedChunks:[...chunks.keys()].filter(id=>!wanted.has(id)).length,assetsRefs:[...cache.entries()].map(([key,value])=>({key,refs:value.refs,ready:!!value.value}))};
+    return{...stats,npcPin,densityUploads,enemyLayer:enemyLayer?.metrics()||null,atlasZoomPending:Boolean(atlasZoom),floorGuide:floorGuide?.metrics()||null,guideError,viewMode,pixelRatio:renderer?.getPixelRatio(),detailPending:pending.size,quality:host.querySelector('[data-control="quality"]').value,residentPacks:[...cache.keys()].filter(key=>key.startsWith('pack:')).length,lowDetailMeshes:[...chunks.values()].flatMap(group=>group.children).filter(mesh=>mesh.userData.lowDetail).length,fallback,readingLight,ambientIntensity:scene?.children.find(child=>child.isAmbientLight)?.intensity,cameraHeight:height,targetHeight,cameraFov:camera?.fov,rotation,rotationDegrees:rotation*90,projection:camera?.isOrthographicCamera?"orthographic":"perspective",pitchDegrees:viewMode==="overview"?90:30,focus:[focus.x,focus.y,-focus.z],exhibit:host.classList.contains('wm-exhibit'),atlasOpen:dialog.open,atlasLoaded:!!atlasImage,atlasError,atlasBounds,atlasView:atlasView?{center:[...atlasView.center],scale:atlasView.scale}:null,atlasViewBounds:viewBounds,atlasZoom:atlasView?.scale,miniBounds,footprint,markerCount:markerPois().length,poiCount:pois.length,filteredPoiCount:pois.length,overviewMarkerIds:overviewMarkers.flatMap(p=>p.ids),overviewClusterCount:overviewMarkers.filter(p=>!p.id).length,poiCategories:categories,poiTypes:types.map(t=>({...t,style:styleFor(t)})),markerStyles:Object.fromEntries(types.map(t=>[t.id,styleFor(t)])),highlightTypeIds:[...highlightTypes],selectedPoiIds:[...selectedPois],highlightPoiIds:pois.filter(isHighlighted).map(p=>p.id),selectedPoi,visiblePoiIds:[...visiblePois],poiLoadPending:poiPending.size+(poiIndexPending?1:0),poiResidentModels:poiBodies.size,poiModelIds:modelIds,nonvisibleCachedPois:[...poiBodies.keys()].filter(id=>!visiblePois.has(id)).length,silhouetteCount:maskGroups.size,maskTargetSize:silhouettePass?.size()||[0,0],outlineCssPixels:2,poiOutlineParts:[...maskGroups.values()].reduce((n,g)=>n+g.children.length,0),selectedModelReady:!selectedPoi||poiBodies.has(selectedPoi),atlasKind:manifest?.atlas?.kind,lodDetail:detail,selectedBuilding:selected,roofMode:mode,hiddenRoofBatches,visibleRoofBatches,hiddenRoofMeshes:hiddenRoofBatches,affectedRoofMeshes,buildings:manifest?.buildings?.length||0,desiredChunks:[...wanted],visibleChunks:[...wanted],wantedCount:wanted.size,nonvisibleCachedChunks:[...chunks.keys()].filter(id=>!wanted.has(id)).length,assetsRefs:[...cache.entries()].map(([key,value])=>({key,refs:value.refs,ready:!!value.value}))};
   }
   function alphaVisible(hit){const m=hit.object.material;if(m.opacity<=0)return false;if(!m.map||!hit.uv||!(m.alphaTest>0||m.transparent||m.alphaToCoverage))return true;const image=m.map.image;if(!image)return true;let pixels=alphaPixels.get(image);if(!pixels){const canvas=new OffscreenCanvas(image.width,image.height),ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);pixels={width:image.width,height:image.height,data:ctx.getImageData(0,0,image.width,image.height).data};alphaPixels.set(image,pixels);}m.map.updateMatrix();const uv=m.map.transformUv(hit.uv.clone()),x=Math.max(0,Math.min(pixels.width-1,Math.floor(uv.x*pixels.width))),y=Math.max(0,Math.min(pixels.height-1,Math.floor(uv.y*pixels.height))),alpha=pixels.data[(y*pixels.width+x)*4+3]/255*m.opacity;return alpha>=Math.max(m.alphaTest||0,(m.transparent||m.alphaToCoverage)?.001:0);}
   function pick(clientX,clientY){if(!camera)return null;updateCamera();root?.updateMatrixWorld(true);pickRoot.updateMatrixWorld(true);const box=stage.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((clientX-box.left)/box.width*2-1,1-(clientY-box.top)/box.height*2),camera);

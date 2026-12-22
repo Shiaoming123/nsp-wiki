@@ -233,6 +233,24 @@ export function createEngine(data) {
     const item = itemOf(node); if (!item) return resultValue(NaN, '未知装备');
     const sd = slotOf(item); let capacity = 0;
     const base = f(paramsOf(item).capacity || 0);
+    if (data.meta?.auditedAffixes) {
+      const chamber = sd && itemSlots(item).some(s => intersects(s.accsMask,BULLET)) && mask(sd.bulletMask) !== 0 && accsOf(item) === RECEIVER;
+      const initial = base > 0 ? base : chamber ? 1 : 0;
+      const mods = [];
+      for (const logic of logics(node)) {
+        if (!knownLogic(logic) || logic.capacityStatus === 'unknown') return resultValue(NaN,'该逻辑的直接弹容回调尚未核实');
+        if (isClass(logic,'Contagion')) {
+          mods.push({action:'Add',value:f(initial * f(contagionMul(node.contagionProgress) - 1))});
+        } else if (isBuff(logic)) {
+          for (const mod of logic.modifiers || []) if (mod.key === 'capacity') {
+            if (mod.rand) return resultValue(NaN,'容量词条含未选择的随机数值');
+            mods.push({action:mod.action,value:f(f(mod.value) * f(logic.weight ?? 1))});
+          }
+        }
+      }
+      return resultValue(evaluateModifiers(initial,mods,true,true));
+    }
+    // Historical share digests include the former per-affix rounding.
     if (base > 0) capacity = Math.ceil(base);
     else if (sd && itemSlots(item).some(s => intersects(s.accsMask,BULLET)) && mask(sd.bulletMask) !== 0 && accsOf(item) === RECEIVER) capacity = 1;
     for (const logic of logics(node)) {
@@ -292,7 +310,8 @@ export function createEngine(data) {
         if (isClass(logic,'Contagion')) {
           const mul=contagionMul(node.contagionProgress);
           for (const key of [...values.keys()]) {
-            const bad=negativeKeys.has(key) !== (current(key)<0);
+            const signValue=data.meta?.auditedAffixes ? paramsOf(host)[key] : current(key);
+            const bad=negativeKeys.has(key) !== (signValue<0);
             add(key,'Add',f(f(paramsOf(host)[key] || 0)*f(bad ? f(1-mul) : f(mul-1))));
           }
         } else if (isBuff(logic)) {
@@ -312,6 +331,19 @@ export function createEngine(data) {
       for (const child of node.children) init(child.node,[...path,child.slotIndex]);
     }
     init(build,[]);
+    if (data.meta?.auditedAffixes && rootItem.initialNativeLogics?.includes('ItemBuff_StandUnited')) {
+      const makers = new Set();
+      function collect(node) {
+        makers.add(itemOf(node).manufacturer);
+        for (const child of node.children) collect(child.node);
+      }
+      collect(build);
+      const count = makers.size - 1;
+      const rate = Number(data.nativeLogics.ItemBuff_StandUnited.runtimeActions[0].parameters.value);
+      const bonus = Math.round(count * rate * 100);
+      conditionalEffects.push({path:[],affixId:'ItemBuff_StandUnited',
+        text:`合则能成 · 当前比机匣多 ${count} 种厂商，持枪射击时射速和最终伤害各 +${bonus}%（未计入常驻面板）。`});
+    }
     const output={}; for (const key of values.keys()) output[key]=resultValue(current(key),unknownFields.get(key));
     return {status:Object.values(output).some(v=>v.status!=='known') ? 'partial' : 'known',values:output,validation,
       directCapacity:directCapacity(build),assemblyCapacity:assemblyCapacity(build),conditionalEffects};

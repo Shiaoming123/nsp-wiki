@@ -26,7 +26,7 @@ export function evaluateModifiers(base, mods = [], ceil = false, combined = fals
   return ceil ? Math.ceil(value) : value;
 }
 
-export function currentWorkshopRules(legacy, corruption, {historical=false,beforeWinter=false}={}) {
+export function currentWorkshopRules(legacy, corruption, {historical=false,beforeWinter=false,beforeAudit=false}={}) {
   const projection=corruption.workshopProjection, review=corruption.meta.latestReview;
   if(projection?.schemaVersion!==1||projection.buildId!==corruption.meta.buildId||projection?.baseRulesIdentity!==legacy.meta.rulesIdentity||
     !/^[a-f0-9]{64}$/.test(projection?.rulesIdentity||''))throw Error('现行工坊资料版本不一致');
@@ -34,11 +34,13 @@ export function currentWorkshopRules(legacy, corruption, {historical=false,befor
   if(base&&(base.schemaVersion!==1||base.buildId!==projection.buildId||base.priorRulesIdentity!==projection.rulesIdentity||
     !/^[a-f0-9]{64}$/.test(base.rulesIdentity||'')))throw Error('现行工坊部件资料版本不一致');
   const winter=!beforeWinter&&base&&legacy.winterEquipment?.priorRulesIdentity===base.rulesIdentity?legacy.winterEquipment:null;
+  const audit=winter && !beforeAudit && legacy.affixAudit;
+  if(audit && (audit.previousIdentity!==winter.rulesIdentity || !/^[a-f0-9]{64}$/.test(audit.rulesIdentity)))throw Error("工坊词条版本不一致");
   const records=new Map(corruption.affixes.map(record=>[record.id,record]));
   const affixes=Object.fromEntries(Object.entries(projection.affixes).map(([id,affix])=>{
     const record=records.get(id);
     if(!record||record.archived)throw Error('现行工坊词条定义缺失');
-    return [id,{...affix,id,name:record.name,description:record.snapshotDescription || record.description,activationExclusions:record.activationExclusions}];
+    return [id,{...affix,id,name:record.name,description:audit ? record.description : record.snapshotDescription || record.description,activationExclusions:record.activationExclusions}];
   }));
   const items=Object.fromEntries(Object.keys(legacy.items).concat(winter?.mainWeaponIds||[]).map(id=>{
     const item=legacy.items[id];
@@ -56,6 +58,16 @@ export function currentWorkshopRules(legacy, corruption, {historical=false,befor
   const {buildId,rulesIdentity,assemblySha256,bundleSha256,configTableSha256,scope}=winter;
   rules.meta={...rules.meta,buildId,rulesIdentity,assemblySha256,bundleSha256,configTableSha256,partialUpdate:{buildId,scope},
     latestReview:{...legacy.meta.latestReview,status:'current-static-review',notice:'0.7.3 冬季礼物 · 可试装三款拐杖糖和尚方宝剑。沃尔夫 T1A1、T1A1C 改为战斗步枪，红星老兵 LM 改为机枪。旧方案请切到保存时的版本查看。'+scope}};
+  if(audit){
+    rules.nativeLogics={...rules.nativeLogics,...audit.nativeLogics};
+    for(const [id,logics] of Object.entries(audit.bindings)) rules.items[id].initialNativeLogics=logics;
+    for(const [id,corp] of Object.entries(audit.manufacturers)) rules.items[id].manufacturer=corp;
+    const veteran=rules.items.reciver_RSM_veteran;
+    veteran.params={...veteran.params,moveSpeed:f32(-0.3)};
+    rules.meta.auditedAffixes=true;
+    rules.meta.rulesIdentity=audit.rulesIdentity;
+    rules.meta.latestReview.notice='已核对 119 个武器词条。弹容先加固定值，再合并百分比，最后向上取整。战斗触发效果单独列出，按满腐化进度、效果倍率 1 说明。';
+  } else if(beforeAudit) rules.meta.latestReview.notice='0.7.3 历史试装，保留弹容修正前的结果和说明。';
   return rules;
 }
 
@@ -63,7 +75,10 @@ export function resolveWorkshopRules(legacy, corruption, previous, identity) {
   if (identity === legacy.meta.rulesIdentity) return legacy;
   const projection = corruption.workshopProjection;
   const active = projection.baseEquipment?.rulesIdentity ?? projection.rulesIdentity;
-  if (legacy.winterEquipment?.priorRulesIdentity === active && identity === legacy.winterEquipment.rulesIdentity) return currentWorkshopRules(legacy, corruption);
+  if (legacy.winterEquipment?.priorRulesIdentity === active) {
+    if (identity === legacy.winterEquipment.rulesIdentity) return currentWorkshopRules(legacy, corruption,{beforeAudit:true});
+    if (legacy.affixAudit && identity === legacy.affixAudit.rulesIdentity) return currentWorkshopRules(legacy, corruption);
+  }
   if (identity === active) return currentWorkshopRules(legacy, corruption,{beforeWinter:true});
   const frozen = previous.workshopProjection;
   if (identity === frozen.baseEquipment?.rulesIdentity) return currentWorkshopRules(legacy, previous);

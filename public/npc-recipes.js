@@ -84,8 +84,13 @@
       body.append(el('h4', '', location.label));
       const condition = location.conditions === '地图配置直接出现。' ? '' : location.conditions === '战场模式地图配置直接出现。' ? '战场模式。' : location.conditions;
       if (condition) body.append(el('p', '', condition));
-      if (mapIds?.has(location.mapId)) body.append(link('打开地图', '#maps/' + encodeURIComponent(location.mapId)));
-      if (location.position) body.append(el('p', 'guide-note', `地图坐标：X ${location.position.x.toFixed(1)} · Z ${location.position.z.toFixed(1)}`));
+      const pos = location.position;
+      const coords = pos && 'X ' + pos.x.toFixed(1) + ' · Z ' + pos.z.toFixed(1);
+      if (mapIds?.has(location.mapId) && location.mapId !== 'Origin00_1951') {
+        const base = '#maps/' + encodeURIComponent(location.mapId);
+        body.append(pos ? link('地图定位 · ' + coords, base + '/npc/' + encodeURIComponent(npc.id) + '/at/' + pos.x + ',' + pos.z)
+          : link('打开地图', base));
+      } else if (pos) body.append(el('p', 'guide-note', '地图坐标：' + coords));
     }
     for (const shop of npc.shops) {
       section(body, shop.name);

@@ -6,6 +6,83 @@
   },
   "records": [
     {
+      "id": "wiki-20261222-affixes",
+      "kind": "wiki",
+      "date": "2026-12-22",
+      "version": "20261222-affixes",
+      "title": "武器词条与弹容计算修正",
+      "publication": "主站版本 20261222-affixes",
+      "verification": "游戏配置与程序集静态核对",
+      "verifiedBuild": "27567733",
+      "summary": "核对 119 个可试装词条。区分射击扩散与后坐力，补充叠层、触发和清空条件。修正弹匣容量的计算顺序。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "workshop",
+          "title": "弹容不再随词条顺序改变",
+          "after": "先加固定弹数，合并百分比后再向上取整。100 发弹匣带构造填充和重装载，结果为 206 发。旧方案可按原规则查看。",
+          "links": [
+            {
+              "label": "武器工坊",
+              "route": "#workshop"
+            },
+            {
+              "label": "重装载",
+              "route": "#affix/ItemBuff_HeavyLoad"
+            }
+          ]
+        },
+        {
+          "module": "workshop",
+          "title": "哪些加成需要连续命中",
+          "after": "连锁点火从第二击开始增伤。野性之力满层后命中不再刷新计时。生物引力降低每次射击增加的扩散。触发效果单独说明，不计入常驻面板。",
+          "links": [
+            {
+              "label": "生物引力",
+              "route": "#affix/ItemBuff_Biogravity"
+            },
+            {
+              "label": "连锁点火",
+              "route": "#affix/ItemBuff_ChainIgnition"
+            },
+            {
+              "label": "野性之力",
+              "route": "#affix/ItemBuff_FeralPower"
+            }
+          ]
+        },
+        {
+          "module": "workshop",
+          "title": "团结按厂商种类计算",
+          "after": "复核 17 种固有词条。团结改用合则能成，射击时每多一家不同厂商，射速和最终伤害各增加 15%。移除尚方宝剑误带的会心。",
+          "links": [
+            {
+              "label": "团结",
+              "route": "#item/reciver_Oarin_K15R_unity"
+            }
+          ]
+        },
+        {
+          "module": "enemies",
+          "title": "从图鉴直接定位",
+          "after": "点击恐怖山民的坐标查看初始位置。多点敌怪打开分布图，NPC 可以从出现地点定位到地图标记。",
+          "links": [
+            {
+              "label": "恐怖山民",
+              "route": "#enemy/FungalFather"
+            },
+            {
+              "label": "卡洛斯",
+              "route": "#npc/Trader_Forest"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "wiki-20261222-drops",
       "kind": "wiki",
       "date": "2026-12-22",

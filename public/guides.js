@@ -251,7 +251,7 @@
     root.append(el('p','guide-note','找不到临时变体或未开放角色？在「敌怪类型」中选择「资料附录」查看。'));
     const tools=el('div','guide-tools enemy-tools reference-toolbar'),search=toolbar('搜索敌怪名称或特点',enemyQuery,event=>{enemyQuery=event.target.value;drawEnemies();}),searchLabel=el('label','reference-field');searchLabel.append(el('span','','名称或特点'),search);tools.append(searchLabel);
     function filter(label,entries,value,change){const select=el('select');select.setAttribute('aria-label',label);for(const [id,name] of entries){const option=el('option','',name);option.value=id;select.append(option);}select.value=value;select.onchange=()=>change(select.value);const field=el('label','reference-field');field.append(el('span','',label),select);tools.append(field);return select;}
-    filter('敌怪类型',[['all','常规图鉴'],['appendix','资料附录'],...['普通怪物','首领敌人','动物','特殊对象','暂未分类'].map(name=>[name,name])],enemyCategory,value=>{enemyCategory=value;drawEnemies();});
+    filter('敌怪类型',[['all','常规图鉴'],['appendix','资料附录'],...['普通怪物','定点强敌','首领敌人','动物','特殊对象','暂未分类'].map(name=>[name,name])],enemyCategory,value=>{enemyCategory=value;drawEnemies();});
     filter('地图地区',[['all','全部地区'],...new Set(cache.enemies.enemies.flatMap(enemy=>enemy.regions||[]))].map(value=>Array.isArray(value)?value:[value,value]).concat([['unknown','地区未标注']]),enemyRegion,value=>{enemyRegion=value;enemyMap='all';renderEnemies();$('guide-root').querySelector('[aria-label="地图地区"]').focus({preventScroll:true});});
     const labels=Object.values(cache.enemies.mapLabels||{}).filter(map=>enemyRegion==='all'||map.region===enemyRegion);
     filter('地图与时间线',[['all','全部地图与时间线'],...labels.map(map=>[map.id,map.label]),['unknown','地图未标注']],enemyMap,value=>{enemyMap=value;drawEnemies();});
@@ -293,7 +293,31 @@
       const author=el('p','guide-note'),credit=link(window.EnemyGuideVideos.author.name,window.EnemyGuideVideos.author.url);credit.target='_blank';credit.rel='noopener noreferrer';author.append(credit,document.createTextNode(' · '+window.EnemyGuideVideos.durationText(seconds)));
       const fallback=el('p','guide-note'),external=title.cloneNode(true);external.textContent='前往 B 站观看';fallback.append(external);heading(video,'视频攻略');fold.append(summary,author,el('div','enemy-video-player'),fallback);video.append(fold);body.append(video);
     }
-    if(e.spawn?.length||e.mapIds?.length){heading(body,'出没与生成');lines(body,e.spawn);if(e.mapIds?.length){const related=el('div','related-links');e.mapIds.forEach(id=>{const label=cache.enemies.mapLabels?.[id]?.label||e.mapNames?.[id];if(label)related.append(link('查看地图 · '+label,'#maps/'+encodeURIComponent(id)));});if(related.childElementCount)body.append(related);}}
+    if(e.spawn?.length||e.mapIds?.length){
+      heading(body,'出没与生成');
+      const related=el('div','related-links'),positions=new Map();
+      const notes=(e.spawn||[]).map(text=>{
+        if(typeof text!=='string'||!text.startsWith('初始位置（X，Z）为'))return text;
+        const rows=text.slice('初始位置（X，Z）为'.length).split('。')[0].split('；');
+        const parsed=rows.map(row=>{
+          const match=row.match(/（(-?\d+(?:\.\d+)?)，(-?\d+(?:\.\d+)?)）$/);
+          const map=e.mapIds?.find(id=>row.startsWith(cache.enemies.mapLabels?.[id]?.label+'（')||row.startsWith(cache.enemies.mapLabels?.[id]?.label+' · '));
+          return match&&map?[map,{row,at:match[1]+','+match[2]}]:null;
+        });
+        if(!parsed.every(Boolean)||new Set(parsed.map(([id])=>id)).size!==rows.length)return text;
+        for(const [id,point] of parsed)positions.set(id,point);
+        return '点击初始坐标（X，Z）可在地图上定位。'+text.slice(text.indexOf('。')+1);
+      });
+      const mapOnly=['Stake','FungalChild','SnapTrap','RobotBuddhaEye','RobotBuddhaHand'].includes(e.id);
+      if(mapOnly)notes.push('已确认关联地图，敌怪图层没有该对象的独立点位或生成区域。下方链接可打开地图全览。');
+      lines(body,notes);
+      for(const id of e.mapIds||[]){
+        const label=cache.enemies.mapLabels?.[id]?.label||e.mapNames?.[id],point=positions.get(id);
+        if(mapOnly&&label)related.append(link('地图全览 · '+label,'#maps/'+encodeURIComponent(id)));
+        else if(label)related.append(link(point?'定位 · '+point.row:'查看分布 · '+label,'#maps/'+encodeURIComponent(id)+'/enemy/'+encodeURIComponent(e.id)+(point?'/at/'+point.at:'')));
+      }
+      if(related.childElementCount)body.append(related);
+    }
     const actions=enemyActionFacts(e);if(actions.length){heading(body,'行动机制');lines(body,actions);}enemyAttacks(body,e);const facts=(e.combatFacts||[]).map(text=>enemyFactTemplates.get(text)||text).filter(text=>!actions.includes(text));if(facts.length){heading(body,'战斗特点');lines(body,facts);}
     if(e.lootBasis)body.append(el('p','guide-note',e.lootBasis));
     [['装备生成',e.equipmentPools],['随身物资',e.inventoryPools],['额外战利品',e.dropPools]].forEach(([title,pools])=>{
@@ -354,6 +378,10 @@
   }
   function mapLocation(parts){
     if(parts.length<=2)return {};
+    if(parts[1]&&['enemy','npc'].includes(parts[2])&&parts[3]){
+      if(parts.length===4&&parts[2]==='enemy')return {enemyId:parts[3]};
+      if(parts.length===6&&parts[4]==='at'&&/^-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?$/.test(parts[5]))return {[parts[2]+'Id']:parts[3],at:parts[5].split(',').map(Number)};
+    }
     if(parts[1]&&parts.length===4&&parts[2]==='poi'&&parts[3])return {pointId:parts[3]};
     if(parts[1]&&parts.length===6&&parts[2]==='floor'&&/^(?:[1-9]|1[0-2])$/.test(parts[3])&&parts[4]==='poi'&&parts[5])return {floor:Number(parts[3]),pointId:parts[5]};
     return {error:'地图定位链接格式无效。'};
@@ -417,7 +445,7 @@
       try{
         const module=await import('./workshop.js');
         if(n!==serial||page!=='workshop')return;
-        workshopMount=module.mountWorkshop($('guide-root'),['legacy','previous','historical','beforewinter'].includes(parts[1])?parts[1]:'current');
+        workshopMount=module.mountWorkshop($('guide-root'),['legacy','previous','historical','beforewinter','beforeaudit'].includes(parts[1])?parts[1]:'current');
         await workshopMount.ready;
       }catch(error){if(n===serial)$('guide-root').replaceChildren(el('p','status error','工坊载入失败：'+error.message),link('尝试打开旧版工坊','#workshop/legacy'));}
       return;
