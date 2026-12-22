@@ -26,7 +26,7 @@ export function evaluateModifiers(base, mods = [], ceil = false, combined = fals
   return ceil ? Math.ceil(value) : value;
 }
 
-export function currentWorkshopRules(legacy, corruption, {historical=false,beforeWinter=false,beforeAudit=false}={}) {
+export function currentWorkshopRules(legacy, corruption, {historical=false,beforeWinter=false,beforeAudit=false,beforeRevolver=false}={}) {
   const projection=corruption.workshopProjection, review=corruption.meta.latestReview;
   if(projection?.schemaVersion!==1||projection.buildId!==corruption.meta.buildId||projection?.baseRulesIdentity!==legacy.meta.rulesIdentity||
     !/^[a-f0-9]{64}$/.test(projection?.rulesIdentity||''))throw Error('现行工坊资料版本不一致');
@@ -67,6 +67,13 @@ export function currentWorkshopRules(legacy, corruption, {historical=false,befor
     rules.meta.auditedAffixes=true;
     rules.meta.rulesIdentity=audit.rulesIdentity;
     rules.meta.latestReview.notice='已核对 119 个武器词条。弹容先加固定值，再合并百分比，最后向上取整。战斗触发效果单独列出，按满腐化进度、效果倍率 1 说明。';
+    const review=legacy.equipmentReview;
+    if(review && !beforeRevolver){
+      if(review.previousIdentity!==audit.rulesIdentity || !/^[a-f0-9]{64}$/.test(review.rulesIdentity)) throw Error('工坊装备核对版本不一致');
+      rules.mainWeaponIds=rules.mainWeaponIds.filter(id=>!review.disabled.includes(id));
+      for(const id of review.disabled) delete rules.items[id];
+      rules.meta.rulesIdentity=review.rulesIdentity;
+    }
   } else if(beforeAudit) rules.meta.latestReview.notice='0.7.3 历史试装，保留弹容修正前的结果和说明。';
   return rules;
 }
@@ -77,7 +84,8 @@ export function resolveWorkshopRules(legacy, corruption, previous, identity) {
   const active = projection.baseEquipment?.rulesIdentity ?? projection.rulesIdentity;
   if (legacy.winterEquipment?.priorRulesIdentity === active) {
     if (identity === legacy.winterEquipment.rulesIdentity) return currentWorkshopRules(legacy, corruption,{beforeAudit:true});
-    if (legacy.affixAudit && identity === legacy.affixAudit.rulesIdentity) return currentWorkshopRules(legacy, corruption);
+    if (legacy.affixAudit && identity === legacy.affixAudit.rulesIdentity) return currentWorkshopRules(legacy, corruption,{beforeRevolver:true});
+    if (legacy.equipmentReview && identity === legacy.equipmentReview.rulesIdentity) return currentWorkshopRules(legacy, corruption);
   }
   if (identity === active) return currentWorkshopRules(legacy, corruption,{beforeWinter:true});
   const frozen = previous.workshopProjection;

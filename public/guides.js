@@ -269,7 +269,37 @@
     $('guide-root').querySelector('.enemy-reset').disabled=!enemyQuery&&[enemyCategory,enemyRegion,enemyMap].every(v=>v==='all');
     $('enemy-count').textContent=`${list.length} / ${pool.length} 个敌怪与特殊对象`;$('enemy-grid').replaceChildren();
     if(!list.length)$('enemy-grid').append(el('p','empty','没有匹配对象。试试其他名称或分类。'));
-    for(const enemy of list){const variant=enemyVariants.get(enemy.id);const card=link('',`#enemy/${encodeURIComponent(enemy.id)}`);card.className='enemy-card reference-card reference-enemy-card';if(enemy.image)card.append(window.Wiki.art(enemy.image,'enemy-art'));card.append(el('h2','',enemy.name));winterBadge(card,enemy);if(enemy.availability)card.append(el('span','item-source-badge',enemy.availability));if(enemy.category&&enemy.category!=='暂未分类')card.append(el('p','muted',enemy.category));const locations=(enemy.mapLabels||[]).map(map=>map.label).filter(Boolean).join(' / ');if(locations)card.append(el('p','enemy-location',locations));if(variant){const info=el('div','enemy-variant');info.append(el('span','',variant.facts.join(' · ')));card.insertBefore(info,card.querySelector('.muted'));} $('enemy-grid').append(card);}
+    for(const enemy of list){const variant=enemyVariants.get(enemy.id);const card=link('',`#enemy/${encodeURIComponent(enemy.id)}`);card.className='enemy-card reference-card reference-enemy-card';if(enemy.image)card.append(window.Wiki.art(enemy.image,'enemy-art'));card.append(el('h2','',enemy.name));winterBadge(card,enemy);if(enemy.availability)card.append(el('span','item-source-badge',enemy.availability));if(enemy.category&&enemy.category!=='暂未分类')card.append(el('p','muted',enemy.category));const locations=(enemy.mapLabels||[]).map(map=>map.label).filter(Boolean).join(' / ');const {positions}=enemyPositions(enemy);if(locations&&!positions.size)card.append(el('p','enemy-location',locations));if(variant){const info=el('div','enemy-variant');info.append(el('span','',variant.facts.join(' · ')));card.insertBefore(info,card.querySelector('.muted'));}
+      if(!positions.size){$('enemy-grid').append(card);continue;}
+      const entry=el('div','enemy-located'),shortcuts=el('div','enemy-shortcuts');
+      shortcuts.append(el('span','','地图定位'));
+      for(const [id,point] of positions){
+        const label=point.row.split('（')[0].replace(/ · 时间线 (\d+)/,' $1').replace(' · ',' ');
+        const anchor=link(label,enemyMapHref(enemy,id,point));
+        anchor.setAttribute('aria-label','定位'+enemy.name+' · '+point.row);
+        shortcuts.append(anchor);
+      }
+      entry.append(card,shortcuts);$('enemy-grid').append(entry);
+    }
+  }
+  function enemyPositions(e){
+      const positions=new Map();
+      const notes=(e.spawn||[]).map(text=>{
+        if(typeof text!=='string'||!text.startsWith('初始位置（X，Z）为'))return text;
+        const rows=text.slice('初始位置（X，Z）为'.length).split('。')[0].split('；');
+        const parsed=rows.map(row=>{
+          const match=row.match(/（(-?\d+(?:\.\d+)?)，(-?\d+(?:\.\d+)?)）$/);
+          const map=e.mapIds?.find(id=>row.startsWith(cache.enemies.mapLabels?.[id]?.label+'（')||row.startsWith(cache.enemies.mapLabels?.[id]?.label+' · '));
+          return match&&map?[map,{row,at:match[1]+','+match[2]}]:null;
+        });
+        if(!parsed.every(Boolean)||new Set(parsed.map(([id])=>id)).size!==rows.length)return text;
+        for(const [id,point] of parsed)positions.set(id,point);
+        return '点击初始坐标（X，Z）可在地图上定位。'+text.slice(text.indexOf('。')+1);
+      });
+      return {positions,notes};
+  }
+  function enemyMapHref(e,id,point){
+    return '#maps/'+encodeURIComponent(id)+'/enemy/'+encodeURIComponent(e.id)+(point?'/at/'+point.at:'');
   }
   function showEnemy(e){
     selectedEnemy=e.id;const body=detail(e.name,'敌怪图鉴','enemy:'+e.id);body.classList.add('reference-detail');document.title=`${e.name} | 查无此地敌怪图鉴`;
@@ -295,26 +325,14 @@
     }
     if(e.spawn?.length||e.mapIds?.length){
       heading(body,'出没与生成');
-      const related=el('div','related-links'),positions=new Map();
-      const notes=(e.spawn||[]).map(text=>{
-        if(typeof text!=='string'||!text.startsWith('初始位置（X，Z）为'))return text;
-        const rows=text.slice('初始位置（X，Z）为'.length).split('。')[0].split('；');
-        const parsed=rows.map(row=>{
-          const match=row.match(/（(-?\d+(?:\.\d+)?)，(-?\d+(?:\.\d+)?)）$/);
-          const map=e.mapIds?.find(id=>row.startsWith(cache.enemies.mapLabels?.[id]?.label+'（')||row.startsWith(cache.enemies.mapLabels?.[id]?.label+' · '));
-          return match&&map?[map,{row,at:match[1]+','+match[2]}]:null;
-        });
-        if(!parsed.every(Boolean)||new Set(parsed.map(([id])=>id)).size!==rows.length)return text;
-        for(const [id,point] of parsed)positions.set(id,point);
-        return '点击初始坐标（X，Z）可在地图上定位。'+text.slice(text.indexOf('。')+1);
-      });
+      const related=el('div','related-links'),{positions,notes}=enemyPositions(e);
       const mapOnly=['Stake','FungalChild','SnapTrap','RobotBuddhaEye','RobotBuddhaHand'].includes(e.id);
       if(mapOnly)notes.push('已确认关联地图，敌怪图层没有该对象的独立点位或生成区域。下方链接可打开地图全览。');
       lines(body,notes);
       for(const id of e.mapIds||[]){
         const label=cache.enemies.mapLabels?.[id]?.label||e.mapNames?.[id],point=positions.get(id);
         if(mapOnly&&label)related.append(link('地图全览 · '+label,'#maps/'+encodeURIComponent(id)));
-        else if(label)related.append(link(point?'定位 · '+point.row:'查看分布 · '+label,'#maps/'+encodeURIComponent(id)+'/enemy/'+encodeURIComponent(e.id)+(point?'/at/'+point.at:'')));
+        else if(label)related.append(link(point?'定位 · '+point.row:'查看分布 · '+label,enemyMapHref(e,id,point)));
       }
       if(related.childElementCount)body.append(related);
     }
@@ -445,7 +463,7 @@
       try{
         const module=await import('./workshop.js');
         if(n!==serial||page!=='workshop')return;
-        workshopMount=module.mountWorkshop($('guide-root'),['legacy','previous','historical','beforewinter','beforeaudit'].includes(parts[1])?parts[1]:'current');
+        workshopMount=module.mountWorkshop($('guide-root'),['legacy','previous','historical','beforewinter','beforeaudit','beforerevolver'].includes(parts[1])?parts[1]:'current');
         await workshopMount.ready;
       }catch(error){if(n===serial)$('guide-root').replaceChildren(el('p','status error','工坊载入失败：'+error.message),link('尝试打开旧版工坊','#workshop/legacy'));}
       return;

@@ -6,6 +6,42 @@
   },
   "records": [
     {
+      "id": "wiki-20261222-revolver",
+      "kind": "wiki",
+      "date": "2026-12-22",
+      "version": "20261222-revolver",
+      "title": "红左轮转入历史试装",
+      "publication": "主站版本 20261222-revolver",
+      "verification": "游戏配置与程序集静态核对",
+      "verifiedBuild": "27567733",
+      "summary": "饼干渣老大的装备组仍指定红左轮，但当前版本已停用这把枪的装备参数。移除现行射击估算，保留旧方案。圣诞老人、鳌拜和恐怖山民可直接从图鉴卡片定位到地图。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "workshop",
+          "title": "红左轮的旧数值不再用于现行试装",
+          "after": "旧版配装保留在原来的规则版本。手枪、弹药和专属弹道记录仍在，无法证明本版能正常开火或拾取。",
+          "links": [
+            {
+              "label": "红左轮",
+              "route": "#item/reciver_CookieCrumbs_RedRevolver"
+            },
+            {
+              "label": "饼干渣老大",
+              "route": "#enemy/CookieCrumbs_Boss"
+            },
+            {
+              "label": "武器工坊",
+              "route": "#workshop"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "wiki-20261222-affixes",
       "kind": "wiki",
       "date": "2026-12-22",
