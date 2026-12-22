@@ -38,7 +38,7 @@ export function currentWorkshopRules(legacy, corruption, {historical=false,befor
   const affixes=Object.fromEntries(Object.entries(projection.affixes).map(([id,affix])=>{
     const record=records.get(id);
     if(!record||record.archived)throw Error('现行工坊词条定义缺失');
-    return [id,{...affix,id,name:record.name,description:record.description,activationExclusions:record.activationExclusions}];
+    return [id,{...affix,id,name:record.name,description:record.snapshotDescription || record.description,activationExclusions:record.activationExclusions}];
   }));
   const items=Object.fromEntries(Object.keys(legacy.items).concat(winter?.mainWeaponIds||[]).map(id=>{
     const item=legacy.items[id];
@@ -49,7 +49,7 @@ export function currentWorkshopRules(legacy, corruption, {historical=false,befor
   const rules={...legacy,items,affixes,nativeLogics:{...legacy.nativeLogics,...base?.nativeLogics},meta:{...legacy.meta,buildId:projection.buildId,rulesIdentity:base?.rulesIdentity||projection.rulesIdentity,
     assemblySha256:corruption.meta.assemblySha256,bundleSha256:corruption.meta.bundleSha256,configTableSha256:corruption.meta.configTableSha256,
     combinedModifiers:true,partialUpdate:base?{buildId:base.buildId,scope:base.scope || (base.affixLimitOnly?'已核对现行词条上限。装备基础与接口沿用既有资料。':'装备基础参数、原生动作、固有效果、接口与腐化规则已静态复核。原生贴图沿用既有资料。')}:{buildId:legacy.meta.partialUpdate.buildId,scope:'基础装备参数与槽位沿用既有核对版本，腐化候选、常驻词条参数及属性合并按现行规则'},
-    latestReview:{...review,notice:`当前试装使用 ${review.gameVersion}（Build ${projection.buildId}）的腐化候选、词条参数和常驻属性合并规则。${base?(base.notice || (base.affixLimitOnly?'已核对词条数量上限。':'已复核装备基础参数、固有效果与接口。')):'装备基础与接口沿用既有资料。'}触发型效果单独列出。`}}};
+    latestReview:{...review,notice:`当前试装使用 ${beforeWinter ? '0.7.2-4' : review.gameVersion}（Build ${projection.buildId}）的腐化候选、词条参数和常驻属性合并规则。${base?(base.notice || (base.affixLimitOnly?'已核对词条数量上限。':'已复核装备基础参数、固有效果与接口。')):'装备基础与接口沿用既有资料。'}触发型效果单独列出。`}}};
   if(!winter)return rules;
   if(!/^[a-f0-9]{64}$/.test(winter.rulesIdentity)||!winter.buildId)throw Error('工坊更新资料不完整');
   rules.mainWeaponIds=[...legacy.mainWeaponIds,...winter.mainWeaponIds];

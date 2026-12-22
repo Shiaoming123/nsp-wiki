@@ -409,6 +409,11 @@
       for(const[original,copy]of Object.entries(estimatedDetails))if(detail?.startsWith(original)){detail=copy+detail.slice(original.length);break;}
       if (detail && detail !== entry.title) block.append(el('p', '', detail));
       sourceProbability(block, entry.probability);
+      if(entry.enemyId||entry.packId){
+        const target=el('a','inline-link',entry.enemyId?'查看出没位置与掉落':'查看全部开盒结果');
+        target.href=(entry.enemyId?'#enemy/':'#item/')+encodeURIComponent(entry.enemyId||entry.packId);
+        block.append(target);
+      }
       return {kind, entry, block};
     });
     if (entries.length <= 4) { list.append(...blocks.map(x => x.block)); return list; }
@@ -418,6 +423,7 @@
       ['quest', '任务奖励与补给', x => x === 'quest_reward'],
       ['craft', '制作配方', x => x === 'craft_recipe'],
       ['conversion', '物品转换', x => x === 'conversion'],
+      ['package', '开盒获得', x => x === 'package_content'],
       ['inventory', '敌人搜取', x => x === 'enemy_inventory'],
       ['drop', '击杀掉落', x => x === 'enemy_death_drop'],
       ['mirror', '镜柜兑换', x => x === 'mirror_random'],

@@ -295,6 +295,7 @@
     }
     if(e.spawn?.length||e.mapIds?.length){heading(body,'出没与生成');lines(body,e.spawn);if(e.mapIds?.length){const related=el('div','related-links');e.mapIds.forEach(id=>{const label=cache.enemies.mapLabels?.[id]?.label||e.mapNames?.[id];if(label)related.append(link('查看地图 · '+label,'#maps/'+encodeURIComponent(id)));});if(related.childElementCount)body.append(related);}}
     const actions=enemyActionFacts(e);if(actions.length){heading(body,'行动机制');lines(body,actions);}enemyAttacks(body,e);const facts=(e.combatFacts||[]).map(text=>enemyFactTemplates.get(text)||text).filter(text=>!actions.includes(text));if(facts.length){heading(body,'战斗特点');lines(body,facts);}
+    if(e.lootBasis)body.append(el('p','guide-note',e.lootBasis));
     [['装备生成',e.equipmentPools],['随身物资',e.inventoryPools],['额外战利品',e.dropPools]].forEach(([title,pools])=>{
       const populated=(pools||[]).filter(pool=>(pool.candidates||pool.items||[]).length);if(!populated.length)return;heading(body,title);
       populated.forEach(pool=>{const group=el('details','loot-pool');group.append(el('summary','',pool.title||pool.name||title));(pool.candidates||pool.items||[]).forEach(c=>{const row=el('div','loot-row');if(c.itemIds?.length)c.itemIds.forEach(id=>row.append(itemLink(id,c.name)));else if(c.id)row.append(itemLink(c.id,c.name));else row.append(el('span','',c.name||''));const rate=enemyLootRate(c);if(rate)row.append(el('span','loot-rate',rate));if(c.quantityText)row.append(el('span','muted',c.quantityText));if(c.components?.length){const comp=el('div','components');c.components.forEach(c=>comp.append(component(c)));row.append(comp);}group.append(row);});body.append(group);});
@@ -326,6 +327,28 @@
   function enemyLinkName(name,route){if(!route.startsWith('#enemy/'))return name;try{const label=window.EnemyVariants.recordedLabel(decodeURIComponent(route.slice(7)));return name+(label?' · '+label:'');}catch{return name;}}
   function enhanceItem(body,item,detailsOnly=false){window.Corruption?.enhanceItem(body,item,detailsOnly);window.NpcRecipes?.enhanceItem(body,item,detailsOnly);const isEA=window.Wiki.data.meta.edition==='EA';const effect=item.useEffects || (!isEA&&cache.consumables?.items.find(x=>x.id===item.id));if(effect){const wrap=el('section','use-effects');heading(wrap,'使用效果');if(effect.immediate?.length){wrap.append(el('h4','','立即或使用时生效'));lines(wrap,effect.immediate.map(x=>x.text));}if(effect.buffs?.length){wrap.append(el('h4','','持续效果'));effect.buffs.forEach(b=>{const box=el('div','buff-card');box.append(el('strong','',b.name),el('span','buff-time',b.durationText||`${b.durationSeconds} 秒`));lines(box,b.effects);if(b.stacking)box.append(el('p','guide-note',b.stacking));lines(box,b.conditions);wrap.append(box);});}lines(wrap,effect.conditions);lines(wrap,(effect.notes||[]).filter(note=>note!=='随机内容与腐化状态取决于原版生成规则，不显示未经核准的概率。'));body.insertBefore(wrap,body.querySelector('h3'));}
     if(detailsOnly)return;
+    if(item.openResults?.length){
+      heading(body,'开盒结果');
+      body.append(el('p','guide-note',item.openNote+' 下表按打开一盒时至少生成一件计算，多个结果可以同时出现。'));
+      const groups=new Map();
+      for(const result of item.openResults){
+        const record=window.Wiki.getItem(result.id);
+        if(!record)continue;
+        const name=record.subcategory||'其他物资';
+        if(!groups.has(name))groups.set(name,[]);
+        groups.get(name).push(result);
+      }
+      for(const [name,rows] of groups){
+        const group=el('details','loot-pool pack-results');
+        group.append(el('summary','',name+' · '+rows.length+' 种'));
+        for(const row of rows){
+          const line=el('div','loot-row');
+          line.append(itemLink(row.id),el('span','loot-rate','预估概率：'+Number((row.chance*100).toFixed(2))+'%'));
+          group.append(line);
+        }
+        body.append(group);
+      }
+    }
     const mir=item.mirror || (!isEA&&cache.mirror?.items.find(x=>x.id===item.id)?.tiers);if(mir&&Object.values(mir).some(t=>t.chancePct>0)){heading(body,'升级镜柜抽奖参考');body.append(el('p','guide-note','0.7.2初始镜柜用于出售物资，抽奖需设施升级。下列为此前配置的理论概率，当前版本完整生成后处理与领取频率仍待验证。'));const table=el('table','guide-table');['low','mid','high'].forEach((k,i)=>{const t=mir[k],row=el('tr');row.append(el('th','',['低档 · 500–4,999','中档 · 5,000–14,999','高档 · 15,000+'][i]),el('td','',`${percent(t?.chancePct)}${t?.chancePct>0?' · '+quantity(t):' · 不产出'}`));table.append(row);});body.append(table,link('查看完整兑换表与规则','#mirror'));}
     if(item.guideLinks?.length){heading(body,'相关攻略');const wrap=el('div','related-links');item.guideLinks.forEach(x=>wrap.append(link(enemyLinkName(x.name,x.route),x.route)));body.append(wrap);}
   }

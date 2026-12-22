@@ -37,6 +37,22 @@ export function supportBand(player,source){
     const edge=Math.asin(6/r);for(let i=0;i<=24;i++){const a=angle+(direction===1?-edge:edge)+direction*2*edge*i/24;points.push([player[0]+r*Math.cos(a),0,player[2]+r*Math.sin(a)]);}
   }return points;
 }
+// Use the game host's calendar window as a local preview. Keep the normal pools intact.
+export function seasonalEnemies(data,date=new Date()){
+  const day=(date.getMonth()+1)*100+date.getDate(),winter=data.winter;
+  if(!winter||(day>115&&day<1216))return data;
+  const maps={...data.maps};
+  for(const [id,births] of Object.entries(winter.births)){
+    maps[id]={...maps[id],entries:[...maps[id].entries,...births]};
+  }
+  const forest=maps.Origin00_1961,base=forest.roaming;
+  const note=['圣诞活动','12 月 16 日至次年 1 月 15 日，按浏览器日期展示。游戏以主机日期为准。保险等级取地图内玩家最高值。'];
+  forest.roaming={...base,enemies:winter.pools.normal,rainEnemies:winter.pools.rain,
+    fields:[note,...base.fields.filter(([title])=>title!=='落叶成员分支')]};
+  forest.entries=forest.entries.map(e=>e.title==='森林动物区域'
+    ?{...e,enemies:winter.pools.animal,fields:[note,...e.fields]}:e);
+  return {schemaVersion:data.schemaVersion,buildId:data.buildId,maps};
+}
 export function validateEnemyData(data){
   if(data?.schemaVersion!==1||!data.maps||typeof data.maps!=='object')throw Error('敌怪资料格式无法读取');
   const polygonOK=polygon=>Array.isArray(polygon)&&polygon.length>=3&&polygon.every(p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite));
@@ -93,7 +109,7 @@ export function mountEnemyLayer({host,stage,dialog,signal,onInvalidate,onOpen,on
   function setOpen(value,focusSearch=true){open=value;syncContainer();panel.hidden=!value;for(const b of buttons()){b.setAttribute('aria-expanded',String(open));b.setAttribute('aria-pressed',String(enabled));}if(open){onOpen();load();if(focusSearch)search.focus({preventScroll:true});}else buttons()[dialog.open?1:0]?.focus({preventScroll:true});}
   async function load(){
     if(data||request||disposed)return;loading=true;error=null;render();
-    request=fetch(new URL('./data/enemy-spawns.json'+new URL(import.meta.url).search,import.meta.url),{signal,cache:'no-cache'}).then(async response=>{if(!response.ok)throw Error('敌怪资料暂时不可用');return validateEnemyData(await response.json());}).then(result=>{if(disposed||signal.aborted)return;data=result;}).catch(e=>{if(!disposed&&e.name!=='AbortError')error='敌怪资料暂时无法读取，地图与物资仍可使用。';}).finally(()=>{request=null;loading=false;if(!disposed){render();repaint();}});render();
+    request=fetch(new URL('./data/enemy-spawns.json'+new URL(import.meta.url).search,import.meta.url),{signal,cache:'no-cache'}).then(async response=>{if(!response.ok)throw Error('敌怪资料暂时不可用');return validateEnemyData(seasonalEnemies(await response.json()));}).then(result=>{if(disposed||signal.aborted)return;data=result;}).catch(e=>{if(!disposed&&e.name!=='AbortError')error='敌怪资料暂时无法读取，地图与物资仍可使用。';}).finally(()=>{request=null;loading=false;if(!disposed){render();repaint();}});render();
   }
   function focusContent(target){target.focus({preventScroll:true});if(content.clientHeight)content.scrollTop+=target.getBoundingClientRect().top-content.getBoundingClientRect().top;}
   function showEntry(id,focus=false){selected=id;placing=false;place.setAttribute('aria-pressed','false');setOpen(true,false);renderDetail();renderScenario();for(const b of list.querySelectorAll('[data-enemy-id]'))b.setAttribute('aria-pressed',String(b.dataset.enemyId===id));const entry=selectedEntry();if(entry)focusContent(detail);if(focus&&entry)onFocus(entry);repaint();}
@@ -102,7 +118,8 @@ export function mountEnemyLayer({host,stage,dialog,signal,onInvalidate,onOpen,on
     if(!enemies.length)return;const names=node('div','','wm-enemy-names');names.append(node('strong',title));
     for(const e of enemies){const item=node('div','','wm-enemy-candidate'),link=node(e.href?'a':'span',e.name);if(e.href&&/^\/enemies\/[A-Za-z0-9_-]+\/$/.test(e.href)){link.href=e.href;link.target='_blank';link.rel='noopener';link.title='在新标签页查看角色资料';}
       if(e.image&&/^\/assets\/enemies\//.test(e.image)){const img=node('img');img.src=e.image;img.alt='';img.loading='lazy';link.prepend(img);}item.append(link);
-      if(Number.isFinite(e.chance))item.append(node('small',`${(e.chance*100).toLocaleString('zh-CN',{maximumSignificantDigits:3})}%${e.minimumLevel?' · 保险等级≥'+e.minimumLevel:''}`));names.append(item);
+      if(Number.isFinite(e.chanceLow))item.append(node('small','保险等级 4～7 级 '+(e.chanceLow*100).toPrecision(3)+'%，8 级起 '+(e.chance*100).toPrecision(3)+'%'));
+      else if(Number.isFinite(e.chance))item.append(node('small',`${(e.chance*100).toLocaleString('zh-CN',{maximumSignificantDigits:3})}%${e.minimumLevel?' · 保险等级≥'+e.minimumLevel:''}`));names.append(item);
     }parent.append(names);
   }
   function renderDetail(){

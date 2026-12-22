@@ -6,7 +6,7 @@ export function wrapText(text,measure,maxWidth){
   const lines=[];for(const paragraph of plain(text).split('\n')){let line='';for(const character of paragraph){if(line&&measure(line+character)>maxWidth){lines.push(line);line='';}line+=character;}lines.push(line);}return lines;
 }
 const colors={text:'#e4ece8',muted:'#a1aca8',border:'#687574',corruption:'#ab8aff',native:'#e4ad54'};
-export function layoutReport(report,measure,width=960,nativeEffects){
+export function layoutReport(report,measure,width=960,nativeEffects,displayCopy){
   if(width<640||width>2000)throw Error('图片尺寸不支持');
   const regions=[],contentKeys=[],partGroups=[];let y=28;
   function row(key,text,{size=21,color=colors.text,gap=5,indent=0,hero=false,heading=false,x=28,rowWidth=width-56}={}){
@@ -39,7 +39,7 @@ export function layoutReport(report,measure,width=960,nativeEffects){
       row('part:'+path,part.name+(part.ammoCount!==null?' × '+part.ammoCount:''),{...options,size:21,indent:34,gap:6});
       part.affixes.forEach((a,index)=>{
         row(`affix:${path}:${index}`,a.name,{...options,size:19,color:colors.corruption,indent:20,gap:0});
-        row(`affix-description:${path}:${index}`,a.description,{...options,size:18,color:'#c6b5ec',indent:20,gap:6});
+        row(`affix-description:${path}:${index}`,displayCopy?.[a.id]||a.description,{...options,size:18,color:'#c6b5ec',indent:20,gap:6});
       });
       (nativeEffects?.[part.itemId]||part.nativeEffects).forEach((text,index)=>row(`native-effect:${path}:${index}`,text,{...options,size:18,color:colors.native,indent:20,gap:6}));
       partGroups.push({path,x,y:top,width:columnWidth,height:y-top});bottom=Math.max(bottom,y);
@@ -90,10 +90,10 @@ async function loadImage(url,signal){
     const abort=()=>finish(new DOMException('操作已取消','AbortError'));signal?.addEventListener('abort',abort,{once:true});image.onload=()=>finish();image.onerror=()=>finish(Error('必要图片未能加载，请重试'));image.src=target.href;
   });
 }
-export async function renderWorkshopImage(report,assemblyData,{signal,statStyles,nativeEffects}={}){
-  signal?.throwIfAborted();const text=layoutReport(report,()=>0,960,nativeEffects).regions.flatMap(region=>[region.label||'',region.value||'',...(region.lines||[])]).join('\n')+'\n暂无组合图';const family=await window.WikiTypography.prepare(document,text,{weights:[400],signal});signal?.throwIfAborted();
+export async function renderWorkshopImage(report,assemblyData,{signal,statStyles,nativeEffects,displayCopy}={}){
+  signal?.throwIfAborted();const text=layoutReport(report,()=>0,960,nativeEffects,displayCopy).regions.flatMap(region=>[region.label||'',region.value||'',...(region.lines||[])]).join('\n')+'\n暂无组合图';const family=await window.WikiTypography.prepare(document,text,{weights:[400],signal});signal?.throwIfAborted();
   const probe=document.createElement('canvas').getContext('2d');const measure=(text,size=22)=>{probe.font=`${size}px ${family}`;return probe.measureText(text).width;};
-  const layout=layoutReport(report,measure,960,nativeEffects),composition=composeWeapon(report.build,assemblyData);
+  const layout=layoutReport(report,measure,960,nativeEffects,displayCopy),composition=composeWeapon(report.build,assemblyData);
   if(report.stats.some(stat=>!statStyles?.[stat.key]))throw Error('原生属性条样式资料未加载，请刷新后重试');
   const textures=[];function collect(value){if(typeof value==='string')textures.push(value);else if(value&&typeof value==='object')Object.values(value).forEach(collect);}
   report.stats.forEach(stat=>collect(statStyles[stat.key]));

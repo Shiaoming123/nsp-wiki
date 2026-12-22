@@ -8,11 +8,22 @@
       "容器外观为原生模型静态预览。",
       "此地图存在该类搜索点；具体是否出现及能否打开，以当前时间线、任务和场景状态为准。同名容器存在不同物资方案，不代表每个同名箱子都能刷新全部候选。",
       "Wiki识别名按绑定模型、场景配置及用途交叉确认，便于查找，不代表游戏内的原生正式标题；无法确认的物体仍保留待核实。",
-      "操控台的 0.7.2 候选已更新。其他容器沿用各自的历史静态资料，游戏内实际刷新率待实测。","0.7.2-2 公告修复了上锁搜索点无法用钥匙打开的问题。0.7.2-3 起，快速移动和拆分在按下鼠标按键时触发。"
+      "操控台的 0.7.2 候选已更新。其他容器沿用各自的历史静态资料，游戏内实际刷新率待实测。",
+      "0.7.2-2 公告修复了上锁搜索点无法用钥匙打开的问题。0.7.2-3 起，快速移动和拆分在按下鼠标按键时触发。"
     ],
     "currentUpdate": {
       "buildId": "26866383",
       "scope": "两个时间线的操控台物资候选"
+    },
+    "medicalBoxReview": {
+      "buildId": "27567733",
+      "containers": [
+        "afc5c24dd745244c1af7",
+        "d4ef179f2ecbd651056e",
+        "00ba6e7b686b53ad051b",
+        "eb680ff0f9bc799ff7a5",
+        "2c99afe9010aad1ca22c"
+      ]
     }
   },
   "maps": [
@@ -1282,81 +1293,87 @@
           "items": [
             {
               "id": "consume_bandage",
-              "quantityText": "1–15 个",
-              "probabilityText": "预估 56.96%",
-              "probabilityPct": 56.95651543071052
-            },
-            {
-              "id": "consume_splints",
-              "quantityText": "1–6 个",
-              "probabilityText": "预估 22.47%",
-              "probabilityPct": 22.467752934519236
+              "quantityText": "1–5 个",
+              "probabilityText": "预估 57.31%",
+              "probabilityPct": 57.309456004654145
             },
             {
               "id": "consume_tourniquet",
-              "quantityText": "1–9 个",
-              "probabilityText": "预估 22.47%",
-              "probabilityPct": 22.467752934519236
+              "quantityText": "1–3 个",
+              "probabilityText": "预估 30.28%",
+              "probabilityPct": 30.27895001375332
+            },
+            {
+              "id": "consume_splints",
+              "quantityText": "1–2 个",
+              "probabilityText": "预估 30.28%",
+              "probabilityPct": 30.27895001375332
             },
             {
               "id": "consume_restoreDrug",
-              "quantityText": "1–6 个",
-              "probabilityText": "预估 22.47%",
-              "probabilityPct": 22.467752934519236
+              "quantityText": "1–2 个",
+              "probabilityText": "预估 30.28%",
+              "probabilityPct": 30.27895001375332
+            },
+            {
+              "id": "Pack_MedicalBox",
+              "quantityText": "1–2 个",
+              "probabilityText": "预估 30.28%",
+              "probabilityPct": 30.27895001375332
             },
             {
               "id": "consume_medicalBag_Small",
-              "quantityText": "1–9 个",
-              "probabilityText": "预估 11.71%",
-              "probabilityPct": 11.706942247887698
+              "quantityText": "1–3 个",
+              "probabilityText": "预估 16.07%",
+              "probabilityPct": 16.066871780204913
             },
             {
               "id": "consume_painkiller",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 11.71%",
-              "probabilityPct": 11.706942247887698
+              "quantityText": "1 个",
+              "probabilityText": "预估 16.07%",
+              "probabilityPct": 16.066871780204913
             },
             {
               "id": "consume_sedative",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 11.71%",
-              "probabilityPct": 11.706942247887698
+              "quantityText": "1 个",
+              "probabilityText": "预估 16.07%",
+              "probabilityPct": 16.066871780204913
             },
             {
               "id": "consume_medicalBag",
-              "quantityText": "1–9 个",
-              "probabilityText": "预估 4.8%",
-              "probabilityPct": 4.799214559664932
-            },
-            {
-              "id": "consume_Injection_EPO",
               "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
-            },
-            {
-              "id": "consume_Injection_M",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
-            },
-            {
-              "id": "consume_Injection_MG",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
+              "probabilityText": "预估 6.63%",
+              "probabilityPct": 6.631611491908091
             },
             {
               "id": "consume_Injection_AE",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
             },
             {
               "id": "consume_Injection_DA",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
+            },
+            {
+              "id": "consume_Injection_MG",
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
+            },
+            {
+              "id": "consume_Injection_EPO",
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
+            },
+            {
+              "id": "consume_Injection_M",
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
             }
           ]
         },
@@ -8186,81 +8203,87 @@
           "items": [
             {
               "id": "consume_bandage",
-              "quantityText": "1–15 个",
-              "probabilityText": "预估 56.96%",
-              "probabilityPct": 56.95651543071052
-            },
-            {
-              "id": "consume_splints",
-              "quantityText": "1–6 个",
-              "probabilityText": "预估 22.47%",
-              "probabilityPct": 22.467752934519236
+              "quantityText": "1–5 个",
+              "probabilityText": "预估 57.31%",
+              "probabilityPct": 57.309456004654145
             },
             {
               "id": "consume_tourniquet",
-              "quantityText": "1–9 个",
-              "probabilityText": "预估 22.47%",
-              "probabilityPct": 22.467752934519236
+              "quantityText": "1–3 个",
+              "probabilityText": "预估 30.28%",
+              "probabilityPct": 30.27895001375332
+            },
+            {
+              "id": "consume_splints",
+              "quantityText": "1–2 个",
+              "probabilityText": "预估 30.28%",
+              "probabilityPct": 30.27895001375332
             },
             {
               "id": "consume_restoreDrug",
-              "quantityText": "1–6 个",
-              "probabilityText": "预估 22.47%",
-              "probabilityPct": 22.467752934519236
+              "quantityText": "1–2 个",
+              "probabilityText": "预估 30.28%",
+              "probabilityPct": 30.27895001375332
+            },
+            {
+              "id": "Pack_MedicalBox",
+              "quantityText": "1–2 个",
+              "probabilityText": "预估 30.28%",
+              "probabilityPct": 30.27895001375332
             },
             {
               "id": "consume_medicalBag_Small",
-              "quantityText": "1–9 个",
-              "probabilityText": "预估 11.71%",
-              "probabilityPct": 11.706942247887698
+              "quantityText": "1–3 个",
+              "probabilityText": "预估 16.07%",
+              "probabilityPct": 16.066871780204913
             },
             {
               "id": "consume_painkiller",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 11.71%",
-              "probabilityPct": 11.706942247887698
+              "quantityText": "1 个",
+              "probabilityText": "预估 16.07%",
+              "probabilityPct": 16.066871780204913
             },
             {
               "id": "consume_sedative",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 11.71%",
-              "probabilityPct": 11.706942247887698
+              "quantityText": "1 个",
+              "probabilityText": "预估 16.07%",
+              "probabilityPct": 16.066871780204913
             },
             {
               "id": "consume_medicalBag",
-              "quantityText": "1–9 个",
-              "probabilityText": "预估 4.8%",
-              "probabilityPct": 4.799214559664932
-            },
-            {
-              "id": "consume_Injection_EPO",
               "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
-            },
-            {
-              "id": "consume_Injection_M",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
-            },
-            {
-              "id": "consume_Injection_MG",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
+              "probabilityText": "预估 6.63%",
+              "probabilityPct": 6.631611491908091
             },
             {
               "id": "consume_Injection_AE",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
             },
             {
               "id": "consume_Injection_DA",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
+            },
+            {
+              "id": "consume_Injection_MG",
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
+            },
+            {
+              "id": "consume_Injection_EPO",
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
+            },
+            {
+              "id": "consume_Injection_M",
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
             }
           ]
         },
@@ -13251,81 +13274,87 @@
           "items": [
             {
               "id": "consume_bandage",
-              "quantityText": "1–15 个",
-              "probabilityText": "预估 56.96%",
-              "probabilityPct": 56.95651543071052
-            },
-            {
-              "id": "consume_splints",
-              "quantityText": "1–6 个",
-              "probabilityText": "预估 22.47%",
-              "probabilityPct": 22.467752934519236
+              "quantityText": "1–5 个",
+              "probabilityText": "预估 57.31%",
+              "probabilityPct": 57.309456004654145
             },
             {
               "id": "consume_tourniquet",
-              "quantityText": "1–9 个",
-              "probabilityText": "预估 22.47%",
-              "probabilityPct": 22.467752934519236
+              "quantityText": "1–3 个",
+              "probabilityText": "预估 30.28%",
+              "probabilityPct": 30.27895001375332
+            },
+            {
+              "id": "consume_splints",
+              "quantityText": "1–2 个",
+              "probabilityText": "预估 30.28%",
+              "probabilityPct": 30.27895001375332
             },
             {
               "id": "consume_restoreDrug",
-              "quantityText": "1–6 个",
-              "probabilityText": "预估 22.47%",
-              "probabilityPct": 22.467752934519236
+              "quantityText": "1–2 个",
+              "probabilityText": "预估 30.28%",
+              "probabilityPct": 30.27895001375332
+            },
+            {
+              "id": "Pack_MedicalBox",
+              "quantityText": "1–2 个",
+              "probabilityText": "预估 30.28%",
+              "probabilityPct": 30.27895001375332
             },
             {
               "id": "consume_medicalBag_Small",
-              "quantityText": "1–9 个",
-              "probabilityText": "预估 11.71%",
-              "probabilityPct": 11.706942247887698
+              "quantityText": "1–3 个",
+              "probabilityText": "预估 16.07%",
+              "probabilityPct": 16.066871780204913
             },
             {
               "id": "consume_painkiller",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 11.71%",
-              "probabilityPct": 11.706942247887698
+              "quantityText": "1 个",
+              "probabilityText": "预估 16.07%",
+              "probabilityPct": 16.066871780204913
             },
             {
               "id": "consume_sedative",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 11.71%",
-              "probabilityPct": 11.706942247887698
+              "quantityText": "1 个",
+              "probabilityText": "预估 16.07%",
+              "probabilityPct": 16.066871780204913
             },
             {
               "id": "consume_medicalBag",
-              "quantityText": "1–9 个",
-              "probabilityText": "预估 4.8%",
-              "probabilityPct": 4.799214559664932
-            },
-            {
-              "id": "consume_Injection_EPO",
               "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
-            },
-            {
-              "id": "consume_Injection_M",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
-            },
-            {
-              "id": "consume_Injection_MG",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
+              "probabilityText": "预估 6.63%",
+              "probabilityPct": 6.631611491908091
             },
             {
               "id": "consume_Injection_AE",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
             },
             {
               "id": "consume_Injection_DA",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
+            },
+            {
+              "id": "consume_Injection_MG",
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
+            },
+            {
+              "id": "consume_Injection_EPO",
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
+            },
+            {
+              "id": "consume_Injection_M",
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
             }
           ]
         },
@@ -20964,81 +20993,87 @@
           "items": [
             {
               "id": "consume_bandage",
-              "quantityText": "1–15 个",
-              "probabilityText": "预估 56.96%",
-              "probabilityPct": 56.95651543071052
-            },
-            {
-              "id": "consume_splints",
-              "quantityText": "1–6 个",
-              "probabilityText": "预估 22.47%",
-              "probabilityPct": 22.467752934519236
+              "quantityText": "1–5 个",
+              "probabilityText": "预估 57.31%",
+              "probabilityPct": 57.309456004654145
             },
             {
               "id": "consume_tourniquet",
-              "quantityText": "1–9 个",
-              "probabilityText": "预估 22.47%",
-              "probabilityPct": 22.467752934519236
+              "quantityText": "1–3 个",
+              "probabilityText": "预估 30.28%",
+              "probabilityPct": 30.27895001375332
+            },
+            {
+              "id": "consume_splints",
+              "quantityText": "1–2 个",
+              "probabilityText": "预估 30.28%",
+              "probabilityPct": 30.27895001375332
             },
             {
               "id": "consume_restoreDrug",
-              "quantityText": "1–6 个",
-              "probabilityText": "预估 22.47%",
-              "probabilityPct": 22.467752934519236
+              "quantityText": "1–2 个",
+              "probabilityText": "预估 30.28%",
+              "probabilityPct": 30.27895001375332
+            },
+            {
+              "id": "Pack_MedicalBox",
+              "quantityText": "1–2 个",
+              "probabilityText": "预估 30.28%",
+              "probabilityPct": 30.27895001375332
             },
             {
               "id": "consume_medicalBag_Small",
-              "quantityText": "1–9 个",
-              "probabilityText": "预估 11.71%",
-              "probabilityPct": 11.706942247887698
+              "quantityText": "1–3 个",
+              "probabilityText": "预估 16.07%",
+              "probabilityPct": 16.066871780204913
             },
             {
               "id": "consume_painkiller",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 11.71%",
-              "probabilityPct": 11.706942247887698
+              "quantityText": "1 个",
+              "probabilityText": "预估 16.07%",
+              "probabilityPct": 16.066871780204913
             },
             {
               "id": "consume_sedative",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 11.71%",
-              "probabilityPct": 11.706942247887698
+              "quantityText": "1 个",
+              "probabilityText": "预估 16.07%",
+              "probabilityPct": 16.066871780204913
             },
             {
               "id": "consume_medicalBag",
-              "quantityText": "1–9 个",
-              "probabilityText": "预估 4.8%",
-              "probabilityPct": 4.799214559664932
-            },
-            {
-              "id": "consume_Injection_EPO",
               "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
-            },
-            {
-              "id": "consume_Injection_M",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
-            },
-            {
-              "id": "consume_Injection_MG",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
+              "probabilityText": "预估 6.63%",
+              "probabilityPct": 6.631611491908091
             },
             {
               "id": "consume_Injection_AE",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
             },
             {
               "id": "consume_Injection_DA",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
+            },
+            {
+              "id": "consume_Injection_MG",
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
+            },
+            {
+              "id": "consume_Injection_EPO",
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
+            },
+            {
+              "id": "consume_Injection_M",
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
             }
           ]
         },
@@ -25498,81 +25533,87 @@
           "items": [
             {
               "id": "consume_bandage",
-              "quantityText": "1–15 个",
-              "probabilityText": "预估 56.96%",
-              "probabilityPct": 56.95651543071052
-            },
-            {
-              "id": "consume_splints",
-              "quantityText": "1–6 个",
-              "probabilityText": "预估 22.47%",
-              "probabilityPct": 22.467752934519236
+              "quantityText": "1–5 个",
+              "probabilityText": "预估 57.31%",
+              "probabilityPct": 57.309456004654145
             },
             {
               "id": "consume_tourniquet",
-              "quantityText": "1–9 个",
-              "probabilityText": "预估 22.47%",
-              "probabilityPct": 22.467752934519236
+              "quantityText": "1–3 个",
+              "probabilityText": "预估 30.28%",
+              "probabilityPct": 30.27895001375332
+            },
+            {
+              "id": "consume_splints",
+              "quantityText": "1–2 个",
+              "probabilityText": "预估 30.28%",
+              "probabilityPct": 30.27895001375332
             },
             {
               "id": "consume_restoreDrug",
-              "quantityText": "1–6 个",
-              "probabilityText": "预估 22.47%",
-              "probabilityPct": 22.467752934519236
+              "quantityText": "1–2 个",
+              "probabilityText": "预估 30.28%",
+              "probabilityPct": 30.27895001375332
+            },
+            {
+              "id": "Pack_MedicalBox",
+              "quantityText": "1–2 个",
+              "probabilityText": "预估 30.28%",
+              "probabilityPct": 30.27895001375332
             },
             {
               "id": "consume_medicalBag_Small",
-              "quantityText": "1–9 个",
-              "probabilityText": "预估 11.71%",
-              "probabilityPct": 11.706942247887698
+              "quantityText": "1–3 个",
+              "probabilityText": "预估 16.07%",
+              "probabilityPct": 16.066871780204913
             },
             {
               "id": "consume_painkiller",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 11.71%",
-              "probabilityPct": 11.706942247887698
+              "quantityText": "1 个",
+              "probabilityText": "预估 16.07%",
+              "probabilityPct": 16.066871780204913
             },
             {
               "id": "consume_sedative",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 11.71%",
-              "probabilityPct": 11.706942247887698
+              "quantityText": "1 个",
+              "probabilityText": "预估 16.07%",
+              "probabilityPct": 16.066871780204913
             },
             {
               "id": "consume_medicalBag",
-              "quantityText": "1–9 个",
-              "probabilityText": "预估 4.8%",
-              "probabilityPct": 4.799214559664932
-            },
-            {
-              "id": "consume_Injection_EPO",
               "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
-            },
-            {
-              "id": "consume_Injection_M",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
-            },
-            {
-              "id": "consume_Injection_MG",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
+              "probabilityText": "预估 6.63%",
+              "probabilityPct": 6.631611491908091
             },
             {
               "id": "consume_Injection_AE",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
             },
             {
               "id": "consume_Injection_DA",
-              "quantityText": "1–3 个",
-              "probabilityText": "预估 2.42%",
-              "probabilityPct": 2.4192553793473626
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
+            },
+            {
+              "id": "consume_Injection_MG",
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
+            },
+            {
+              "id": "consume_Injection_EPO",
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
+            },
+            {
+              "id": "consume_Injection_M",
+              "quantityText": "1 个",
+              "probabilityText": "预估 3.35%",
+              "probabilityPct": 3.348503421561947
             }
           ]
         },

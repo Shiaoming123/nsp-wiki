@@ -6,6 +6,72 @@
   },
   "records": [
     {
+      "id": "wiki-20261222-drops",
+      "kind": "wiki",
+      "date": "2026-12-22",
+      "version": "20261222-drops",
+      "title": "节日敌怪点位与掉落概率",
+      "publication": "主站版本 20261222-drops",
+      "verification": "游戏配置与程序集静态核对",
+      "verifiedBuild": "27567733",
+      "summary": "查圣诞老人和鳌拜的出生点、驯鹿出没区域与节日战利品。补齐两种物品箱的开盒概率，说明次元弹容的口径限制。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "enemies",
+          "title": "去哪里找节日敌怪",
+          "after": "新建地图时，圣诞老人和鳌拜在三个地区各有一个出生点。森林 1961 的游荡敌怪另按区域、天气和保险等级抽取。图鉴按有效选点列出概率。",
+          "links": [
+            {
+              "label": "圣诞老人",
+              "route": "#enemy/ChristmasMonster_Santa"
+            },
+            {
+              "label": "鳌拜",
+              "route": "#enemy/ChristmasMonster_AllBuy"
+            },
+            {
+              "label": "驯鹿",
+              "route": "#enemy/DeerChristmas"
+            }
+          ]
+        },
+        {
+          "module": "items",
+          "title": "掉落与开盒分开看",
+          "after": "驯鹿的红鼻子和冬季围巾各有 25% 概率掉落。物品页可以返回敌怪图鉴查位置，也能从礼物盒和医疗物品箱查看全部内容的生成率。",
+          "links": [
+            {
+              "label": "圣诞礼物盒",
+              "route": "#item/Pack_ChristmasPresent"
+            },
+            {
+              "label": "医疗物品箱",
+              "route": "#item/Pack_MedicalBox"
+            }
+          ]
+        },
+        {
+          "module": "workshop",
+          "title": "次元弹容不增加弹匣容量",
+          "after": "只放宽带词条部件的口径，其他部件仍会限制整枪可用弹药。图鉴同时补齐 13 件枪口配件的词条互斥关系。",
+          "links": [
+            {
+              "label": "次元弹容",
+              "route": "#affix/ItemBuff_UniversalBullet"
+            },
+            {
+              "label": "武器工坊",
+              "route": "#workshop"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "wiki-20261221-workshop",
       "kind": "wiki",
       "date": "2026-12-21",

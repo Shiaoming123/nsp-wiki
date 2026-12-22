@@ -18,7 +18,7 @@ function additionalEffects(report){
   return report.conditionalEffects.filter(effect=>!report.parts.some(part=>part.path.length===effect.path?.length&&part.path.every((slot,i)=>slot===effect.path[i])&&part.nativeEffects.some(text=>text===effect.text||text.endsWith(' · '+effect.text))));
 }
 
-function renderWorkshopReport(report,{el,art,useCatalogEffects}){
+function renderWorkshopReport(report,{el,art,useCatalogEffects,displayCopy}){
   const root=el('div');root.append(el('h2','','整套配装与词条'));
   const state=report.validation.complete?'装配完整':'未完成配装 · 待补齐必需件';root.append(el('p','guide-note',state+(report.validation.kind!=='melee'&&!report.validation.fireable?' · 当前不能开火':'')));
   for(const missing of report.validation.missingRequired)root.append(el('p','guide-note','待补齐 · '+missing.label));
@@ -26,7 +26,7 @@ function renderWorkshopReport(report,{el,art,useCatalogEffects}){
     const block=el('section','workshop-overview-part');block.dataset.partPath=part.path.join('.');block.style.setProperty('--part-depth',String(Math.min(part.path.length,4)));
     const title=el('h3','',part.name);if(part.icon)title.prepend(art(part.icon,'tiny-art'));block.append(title);
     if(part.ammoCount!==null)block.append(el('p','','装填数量 · '+part.ammoCount));
-    for(const affix of part.affixes){const row=el('p','workshop-overview-affix');row.dataset.affixId=affix.id;row.append(el('strong','workshop-affix-label',affix.name),el('span','',affix.description));block.append(row);}
+    for(const affix of part.affixes){const row=el('p','workshop-overview-affix');row.dataset.affixId=affix.id;row.append(el('strong','workshop-affix-label',affix.name),el('span','',displayCopy[affix.id]||affix.description));block.append(row);}
     for(const text of currentNativeEffects(part,useCatalogEffects))block.append(el('p','workshop-native-effect',text));root.append(block);
   }
   root.append(el('p','guide-note','变化量对照：'+report.statBaseline.label));
@@ -76,6 +76,8 @@ export function mountWorkshop(root, mode='current') {
     const supportsIdentity=id=>id===rulesIdentity||(legacy&&legacyIdentities.has(id));
     const itemName = id => getItem(id)?.name || '物品';
     const affixes = data.affixes;
+    // Explanatory copy can evolve without changing the stored report or its share digest.
+    const displayCopy = mode==='current' ? Object.fromEntries(corruption.affixes.filter(a=>a.snapshotDescription).map(a=>[a.id,a.description])) : {};
     let build = currentId && drafts.get(currentId), selectedPath = [], selectedSlot = null, paletteSlot=null, partQuery = '';
     let diagramView={zoom:null,left:0,top:0},inspectorRoot=null;
     let plans = readPlans(storage), busy = false;
@@ -198,7 +200,7 @@ export function mountWorkshop(root, mode='current') {
         const detail=el('details','workshop-comparison-details');detail.append(el('summary','','完整装配与计算条件 · '+report.parts.length+' 件'));
         for(const missing of report.validation.missingRequired)detail.append(el('p','guide-note','待补齐 · '+missing.label));
         for(const container of c.containers)detail.append(el('p','',container.name+' · 容量 '+(container.capacity.status==='known'?container.capacity.value:'—')));
-        for(const part of report.parts){detail.append(el('p','',part.name+(part.ammoCount!==null?' × '+part.ammoCount:'')));for(const affix of part.affixes)detail.append(el('p','workshop-affix-label',affix.name+' · '+affix.description));for(const text of currentNativeEffects(part,useCatalogEffects))detail.append(el('p','workshop-native-effect',text));}
+        for(const part of report.parts){detail.append(el('p','',part.name+(part.ammoCount!==null?' × '+part.ammoCount:'')));for(const affix of part.affixes)detail.append(el('p','workshop-affix-label',affix.name+' · '+(displayCopy[affix.id]||affix.description)));for(const text of currentNativeEffects(part,useCatalogEffects))detail.append(el('p','workshop-native-effect',text));}
         detail.append(el('p','','腐化100% · 效果倍率1 · 重量倍率1'));
         for(const effect of additionalEffects(report))detail.append(el('p','guide-note',effect.text||'—'));card.append(detail);scroll.append(card);
       }
@@ -208,7 +210,7 @@ export function mountWorkshop(root, mode='current') {
       if(!build)throw Error('请先选择主武器');
       imageOperation?.abort();imageOperation=new AbortController();
       const report=reportModel.capture({name:nameInput.value,build}),input={schemaVersion:1,name:report.name,rulesIdentity:report.rulesIdentity,basis:report.basis,build:report.build};
-      const image=await renderWorkshopImage(report,assemblyData,{signal:imageOperation.signal,statStyles:window.Wiki.data.meta.nativeStatStyles,nativeEffects:Object.fromEntries(report.parts.map(part=>[part.itemId,currentNativeEffects(part,useCatalogEffects)]))});
+      const image=await renderWorkshopImage(report,assemblyData,{signal:imageOperation.signal,displayCopy,statStyles:window.Wiki.data.meta.nativeStatStyles,nativeEffects:Object.fromEntries(report.parts.map(part=>[part.itemId,currentNativeEffects(part,useCatalogEffects)]))});
       return {report,input,reportDigest:image.reportDigest,image};
     }
     async function exportCurrent(copy){
@@ -340,7 +342,7 @@ export function mountWorkshop(root, mode='current') {
       inspectorRoot=null;workspace.replaceChildren();overview.replaceChildren();overview.hidden=!build;copyImage.disabled=downloadImage.disabled=compare.disabled=!build;downloadImage.onclick=()=>exportCurrent(false);save.disabled=!build||busy||plans.blocked;
       if(!build){workspace.classList.remove('is-melee');const empty=el('div','workshop-empty','选择主武器，开始装配。');empty.append(el('p','guide-note','步骤：1 选主武器 → 2 加配件 → 3 保存方案或加入对比'));workspace.append(empty);return;}
       const validation=validatePlan(build),result=engine.calculate(build),stats=engine.displayStats(build),isMelee=data.items[build.itemId].kind==='melee';
-      try{liveReport=reportModel.capture({name:nameInput.value,build});overview.append(renderWorkshopReport(liveReport,{el,art,useCatalogEffects}));}catch(error){liveReport=null;overview.append(el('p','guide-note',error.message));}
+      try{liveReport=reportModel.capture({name:nameInput.value,build});overview.append(renderWorkshopReport(liveReport,{el,art,useCatalogEffects,displayCopy}));}catch(error){liveReport=null;overview.append(el('p','guide-note',error.message));}
       workspace.classList.toggle('is-melee',isMelee);save.disabled=save.disabled||!validation.valid;save.textContent=validation.complete?'保存方案':'保存未完成草稿';
       const available=visibleSlots();if(!paletteSlot||!available.some(slot=>slot.index===paletteSlot.index&&pathKey(slot.path)===pathKey(paletteSlot.path))){const first=available.find(slot=>slot.required&&!slot.installed)||available[0];paletteSlot=first?{path:first.path,index:first.index}:null;}
       const assembly=el('section','workshop-assembly'),title=el('div','workshop-section-head');title.append(el('h2','','装配台'),el('span','',validation.complete?'装配完整':'待补齐必需件'));assembly.append(title,previewGun());
@@ -424,7 +426,7 @@ export function mountWorkshop(root, mode='current') {
       }
       const list=el('ol','workshop-affix-list');
       host.affixes.forEach((id,index)=>{
-        const affix=affixes[id],row=el('li'),copy=el('div');copy.append(el('strong','',affix?.name||'词条'),el('p','',affix?.description||''));
+        const affix=affixes[id],row=el('li'),copy=el('div');copy.append(el('strong','',affix?.name||'词条'),el('p','',displayCopy[id]||affix?.description||''));
         const exclusion=affix?.activationExclusions?.[host.itemId];
         if(exclusion)copy.append(el('p','guide-note',exclusion));
         const actions=el('div','workshop-affix-actions');
