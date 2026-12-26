@@ -21,7 +21,9 @@ export async function digestReport(value){
 }
 export function createReportModel({rules,items}){
   const engine=createEngine(rules),catalog=new Map(items.map(item=>[item.id,item]));
-  const name=id=>catalog.get(id)?.name||'物品资料待核实';
+  // Historical report digests include the two magazine names used before 0.7.3-3.
+  const name=id=>!rules.meta.ammoBoxCapacity && ['magazine_24_SVG_pistol','magazine_65_WOLF_Standard'].includes(id) && catalog.has(id)
+    ? rules.items[id].name : catalog.get(id)?.name||'物品资料待核实';
   function checkBuild(build){
     const validation=engine.validateBuild(build);
     if(!validation.valid)fail([...validation.errors,...validation.unknowns].map(x=>x.message).join('；')||'装配数据不支持');
@@ -56,7 +58,7 @@ export function createReportModel({rules,items}){
     const report={reportVersion:1,formatVersion:1,name:planName.trim()||name(tree.itemId),rulesIdentity:rules.meta.rulesIdentity,sourceMeta,basis:clone(basis),build:tree,parts,
       statBaseline:{label:'裸机基础参数（非完整配装）',itemId:tree.itemId},
       stats:stats.bars.map(bar=>({...clone(bar),formatted:bar.status==='known'?bar.value.toFixed(2):'待核实',difference:statDifference(bar,raw.values[bar.key])})),
-      capacities:{direct:clone(calculated.directCapacity),assembly:containers.length?{status:'unknown',value:null,reason:'弹链箱整枪装填上限待核实'}:clone(calculated.assemblyCapacity),containers,ammo},
+      capacities:{direct:clone(calculated.directCapacity),assembly:containers.length&&!rules.meta.ammoBoxCapacity?{status:'unknown',value:null,reason:'弹链箱整枪装填上限待核实'}:clone(calculated.assemblyCapacity),containers,ammo},
       conditionalEffects:clone(calculated.conditionalEffects),
       validation:{...clone(validation),missingRequired:validation.missingRequired.map(m=>({...clone(m),label:engine.slots(tree).find(s=>s.index===m.slotIndex&&JSON.stringify(s.path)===JSON.stringify(m.path))?.label||'必需部件资料待核实'})),kind:rules.items[tree.itemId].kind,fireable:rules.items[tree.itemId].kind==='melee'?null:validation.fireable}};
     return freeze(report);

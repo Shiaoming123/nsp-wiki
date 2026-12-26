@@ -4,7 +4,7 @@ const f = Math.fround;
 const mask = n => Number(n) >>> 0;
 const intersects = (a, b) => (mask(a) & mask(b)) !== 0;
 const hasFlag = (a, b) => mask(mask(a) & mask(b)) === mask(b);
-const BULLET = 0x40000000, MAGAZINE = 0x20, RECEIVER = 1, ACCS = 0x800000;
+const BULLET = 0x40000000, MAGAZINE = 0x20, AMMO_BOX = 0x10000, RECEIVER = 1, ACCS = 0x800000;
 const damageKeys = ['impact', 'puncture', 'slash', 'disintegrate', 'trueDamage'];
 const negativeKeys = new Set(['spread', 'recoil', 'reload', 'spreadLimit', 'spreadInit']);
 const plainObject = o => o !== null && typeof o === 'object' && !Array.isArray(o) &&
@@ -272,7 +272,9 @@ export function createEngine(data) {
     const initial = directCapacity(build); if (initial.status !== 'known') return initial;
     let value = initial.value, reason;
     function walk(node) {
-      if (accsOf(itemOf(node)) === MAGAZINE) { const n = directCapacity(node); if (n.status !== 'known') reason=n.reason; else value=f(value+n.value); }
+      const flags=accsOf(itemOf(node));
+      // Older snapshots used exact Magazine equality, including the root.
+      if (data.meta.ammoBoxCapacity ? node!==build && intersects(flags,MAGAZINE|AMMO_BOX) : flags===MAGAZINE) { const n = directCapacity(node); if (n.status !== 'known') reason=n.reason; else value=f(value+n.value); }
       for (const child of node.children) walk(child.node);
     }
     walk(build);

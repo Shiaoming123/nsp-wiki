@@ -1,10 +1,234 @@
 {
   "schemaVersion": 1,
   "currentInstallation": {
-    "buildId": "27567733",
-    "note": "已核对冬季活动、角色外观、置换配方和配装规则。模拟结果来自游戏配置，公告修复效果未作实机验证。"
+    "buildId": "27646541",
+    "note": "已核对圣诞礼盒、红球摇杆、森林游荡敌怪和机枪弹容。概率按配置计算，未作游戏内实测。"
   },
   "records": [
+    {
+      "id": "wiki-20261226-winter",
+      "kind": "wiki",
+      "date": "2026-12-26",
+      "version": "20261226-winter",
+      "title": "圣诞礼盒、红球摇杆与机枪弹容",
+      "publication": "主站版本 20261226-winter",
+      "verification": "本机配置、程序集与工坊计算核对",
+      "verifiedBuild": "27646541",
+      "summary": "更新礼盒开出概率和制作配方，补充森林黑潮佣兵分布，修正两把机枪的整枪弹容。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "items",
+          "title": "圣诞礼盒的隐藏奖励",
+          "after": "每盒约有 0.1% 的概率开出一块重 907.18 千克的煤。其余礼盒照常抽两类奖励。已同步 160 种原奖励的开盒概率和来源。",
+          "links": [
+            {
+              "label": "圣诞礼物盒",
+              "route": "#item/Pack_ChristmasPresent"
+            },
+            {
+              "label": "坏孩子的礼物",
+              "route": "#item/material_christmasCoal"
+            }
+          ]
+        },
+        {
+          "module": "recipes",
+          "title": "红球摇杆可以制作了",
+          "after": "取得不发光的红鼻子后可发现研究项目。研究和制作各需 1 个红鼻子和 1 根螺纹钢。",
+          "links": [
+            {
+              "label": "红球摇杆",
+              "route": "#item/material_machineJoystick"
+            },
+            {
+              "label": "查看研究",
+              "route": "#recipe/Research_material_machineJoystick"
+            },
+            {
+              "label": "查看制作",
+              "route": "#recipe/blueprint_material_machineJoystick"
+            }
+          ]
+        },
+        {
+          "module": "workshop",
+          "title": "弹链箱计入整枪弹容",
+          "after": "佩里洛 AF250E 和铁痂的改造机枪装上对应弹链箱后，基础弹容分别为 200 和 87 发。已保存的旧方案按原规则读取。",
+          "links": [
+            {
+              "label": "武器工坊",
+              "route": "#workshop"
+            },
+            {
+              "label": "历史试装",
+              "route": "#workshop/beforeammobox"
+            }
+          ]
+        },
+        {
+          "module": "enemies",
+          "title": "森林游荡的黑潮佣兵",
+          "after": "最高保险等级达到 10 级后，森林游荡队伍可能出现狙击手或霰弹枪手。地图显示候选区域。",
+          "links": [
+            {
+              "label": "狙击手",
+              "route": "#enemy/FallenLeafMember_00_Sniper"
+            },
+            {
+              "label": "霰弹枪手",
+              "route": "#enemy/FallenLeafMember_00_Shotgun"
+            }
+          ]
+        },
+        {
+          "module": "items",
+          "title": "节日装备资料",
+          "after": "补齐金腰带红棉裤的重量、价格和驯鹿狩猎包的长武器位说明。",
+          "links": [
+            {
+              "label": "金腰带红棉裤",
+              "route": "#item/gear_pants_santaPants"
+            },
+            {
+              "label": "驯鹿狩猎包",
+              "route": "#item/gear_backpack_PLRS_reindeerHuntingBag"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "game-073-4",
+      "kind": "game",
+      "date": "2026-12-24",
+      "version": "0.7.3-4",
+      "title": "存档备份、森林佣兵与心愿单",
+      "publication": "游戏补丁",
+      "verification": "Steam 开发组公告",
+      "verifiedBuild": null,
+      "summary": "每个存档保留最近五次备份，文件后缀从 .bak 到 .bak5。",
+      "source": {
+        "label": "Steam 官方原文",
+        "url": "https://store.steampowered.com/news/app/3299050/view/430820323235989693?l=schinese",
+        "publishedAt": 1798103808,
+        "noticeAliases": [
+          "430820323235989693"
+        ]
+      },
+      "changes": [
+        {
+          "module": "other",
+          "title": "存档备份",
+          "after": "每个存档保留最近五次备份，文件后缀从 .bak 到 .bak5。",
+          "links": []
+        },
+        {
+          "module": "recipes",
+          "title": "置换心愿单",
+          "after": "商品售罄后仍可添加或取消心愿单。",
+          "links": [
+            {
+              "label": "置换配方",
+              "route": "#recipes"
+            }
+          ]
+        },
+        {
+          "module": "enemies",
+          "title": "森林游荡生成",
+          "after": "修复森林地区不生成霰弹枪和狙击步枪黑潮佣兵的问题。",
+          "links": [
+            {
+              "label": "狙击手",
+              "route": "#enemy/FallenLeafMember_00_Sniper"
+            },
+            {
+              "label": "霰弹枪手",
+              "route": "#enemy/FallenLeafMember_00_Shotgun"
+            }
+          ]
+        },
+        {
+          "module": "other",
+          "title": "界面与性能",
+          "after": "修正保险全选、研究台自适应与未知设备提示、对话显示和大型物品替换提示，优化角色选择界面。",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "game-073-3",
+      "kind": "game",
+      "date": "2026-12-23",
+      "version": "0.7.3-3",
+      "title": "圣诞礼物与红球摇杆研究",
+      "publication": "游戏补丁",
+      "verification": "Steam 开发组公告",
+      "verifiedBuild": null,
+      "summary": "新增极低概率开出的特殊礼物。",
+      "source": {
+        "label": "Steam 官方原文",
+        "url": "https://store.steampowered.com/news/app/3299050/view/430820323235989451?l=schinese",
+        "publishedAt": 1797998750,
+        "noticeAliases": [
+          "430820323235989451"
+        ]
+      },
+      "changes": [
+        {
+          "module": "items",
+          "title": "圣诞礼物盒",
+          "after": "新增极低概率开出的特殊礼物。",
+          "links": [
+            {
+              "label": "圣诞礼物盒",
+              "route": "#item/Pack_ChristmasPresent"
+            },
+            {
+              "label": "坏孩子的礼物",
+              "route": "#item/material_christmasCoal"
+            }
+          ]
+        },
+        {
+          "module": "recipes",
+          "title": "节日研究",
+          "after": "新增可解锁红球摇杆配方的研究。",
+          "links": [
+            {
+              "label": "红球摇杆",
+              "route": "#item/material_machineJoystick"
+            }
+          ]
+        },
+        {
+          "module": "workshop",
+          "title": "弹链箱",
+          "after": "修正使用弹链箱的枪械备弹显示。",
+          "links": [
+            {
+              "label": "武器工坊",
+              "route": "#workshop"
+            }
+          ]
+        },
+        {
+          "module": "items",
+          "title": "外观与掉落显示",
+          "after": "修复企业文化衫皮肤缺失以及部分掉落物显示不完整的问题。",
+          "links": [
+            {
+              "label": "企业文化衫",
+              "route": "#item/gear_shirt_corporateTee"
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": "wiki-20261222-locations",
       "kind": "wiki",

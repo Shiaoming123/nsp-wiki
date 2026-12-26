@@ -6,7 +6,7 @@ import {statDifference,createComparisons,createTrialRecovery,applyPostedTrial,co
 import {renderWorkshopImage,copyWorkshopImage,downloadWorkshopImage} from './workshop-image.js';
 
 let dataPromise, assemblyPromise, previousPromise;
-const editions={beforerevolver:{drafts:new Map(),currentId:''},beforeaudit:{drafts:new Map(),currentId:''},beforewinter:{drafts:new Map(),currentId:''},current:{drafts:new Map(),currentId:''},legacy:{drafts:new Map(),currentId:''},previous:{drafts:new Map(),currentId:''},historical:{drafts:new Map(),currentId:''}};
+const editions={beforeammobox:{drafts:new Map(),currentId:''},beforerevolver:{drafts:new Map(),currentId:''},beforeaudit:{drafts:new Map(),currentId:''},beforewinter:{drafts:new Map(),currentId:''},current:{drafts:new Map(),currentId:''},legacy:{drafts:new Map(),currentId:''},previous:{drafts:new Map(),currentId:''},historical:{drafts:new Map(),currentId:''}};
 const storage = {getItem:key=>localStorage.getItem(key), setItem:(key,value)=>localStorage.setItem(key,value)};
 
 function currentNativeEffects(part,useCatalogEffects){
@@ -31,6 +31,7 @@ function renderWorkshopReport(report,{el,art,useCatalogEffects,displayCopy}){
   }
   root.append(el('p','guide-note','变化量对照：'+report.statBaseline.label));
   const stats=el('dl','workshop-overview-stats');for(const stat of report.stats){const row=el('div'),value=el('dd','',stat.formatted);value.append(differenceLabel(stat.difference,el));row.append(el('dt','',stat.label),value);stats.append(row);}root.append(stats);
+  if(report.validation.kind!=='melee' && report.capacities.assembly.status==='known')root.append(el('p','guide-note','整枪弹容 · '+report.capacities.assembly.value));
   for(const ammo of report.capacities.ammo)root.append(el('p','guide-note',ammo.name+' · '+(ammo.count===null?'—':'装填数量 '+ammo.count)));
   for(const effect of additionalEffects(report))if(effect.text)root.append(el('p','guide-note',effect.text));
   return root;
@@ -56,14 +57,15 @@ export function mountWorkshop(root, mode='current') {
       return response.json();
     }).catch(error=>{previousPromise=null;throw error;})):await window.Corruption.load();
     const beforeRevolver=mode==='beforerevolver';
-    const useCatalogEffects=mode==='current';
+    const beforeAmmoBox=mode==='beforeammobox';
+    const useCatalogEffects=mode==='current'||beforeAmmoBox;
     const projection=corruption?.workshopProjection, base=projection?.baseEquipment;
     const historical=mode==='historical';
-    const data=legacy?oldRules:currentWorkshopRules(oldRules,corruption,{historical,beforeRevolver,beforeAudit:mode==='beforeaudit',beforeWinter:mode==='beforewinter'});
+    const data=legacy?oldRules:currentWorkshopRules(oldRules,corruption,{historical,beforeRevolver,beforeAmmoBox,beforeAudit:mode==='beforeaudit',beforeWinter:mode==='beforewinter'});
     const recoverySuffix=data.meta.auditedAffixes?'-rules-'+data.meta.rulesIdentity:historical?'-current':previous?'-equipment':'-build-'+data.meta.buildId;
     const recoveryStorage=legacy?storage:{getItem:key=>storage.getItem(key+recoverySuffix),setItem:(key,value)=>storage.setItem(key+recoverySuffix,value)};
     const oldAssembly=await (assemblyPromise ||= fetch('/data/assembly-ui.json',{cache:'no-cache'}).then(response=>{if(!response.ok)throw Error('原生装配图暂时无法读取');return response.json();}).catch(error=>{assemblyPromise=null;throw error;}));
-    const winter=beforeRevolver||mode==='current'||mode==='beforeaudit'?oldRules.winterEquipment:null;
+    const winter=beforeAmmoBox||beforeRevolver||mode==='current'||mode==='beforeaudit'?oldRules.winterEquipment:null;
     const assemblyData=base&&!historical?{...oldAssembly,items:{...oldAssembly.items},sprites:{...oldAssembly.sprites,...winter?.sprites}}:oldAssembly;
     for(const patch of [historical?null:base?.assemblyItems,winter?.assemblyItems]){
       for(const [id,part] of Object.entries(patch||{}))assemblyData.items[id]={...assemblyData.items[id],...part};
@@ -74,12 +76,12 @@ export function mountWorkshop(root, mode='current') {
     const comparisons=createComparisons(reportModel),recovery=createTrialRecovery(recoveryStorage,reportModel);
     const rulesIdentity = data.meta.rulesIdentity;
     const legacyIdentities=new Set([oldRules.meta.rulesIdentity,oldRules.meta.previousRulesIdentity].filter(Boolean));
-    const compatiblePlan=plan=>mode==='current'&&plan.rulesIdentity===oldRules.equipmentReview?.previousIdentity&&data.mainWeaponIds.includes(plan.build?.itemId);
+    const compatiblePlan=plan=>(mode==='current'||beforeAmmoBox)&&[oldRules.equipmentReview?.previousIdentity,oldRules.equipmentReview?.rulesIdentity].includes(plan.rulesIdentity)&&data.mainWeaponIds.includes(plan.build?.itemId);
     const supportsIdentity=id=>id===rulesIdentity||(legacy&&legacyIdentities.has(id));
     const itemName = id => getItem(id)?.name || '物品';
     const affixes = data.affixes;
     // Explanatory copy can evolve without changing the stored report or its share digest.
-    const displayCopy = mode==='current' ? Object.fromEntries(corruption.affixes.filter(a=>a.snapshotDescription).map(a=>[a.id,a.description])) : {};
+    const displayCopy = useCatalogEffects ? Object.fromEntries(corruption.affixes.filter(a=>a.snapshotDescription).map(a=>[a.id,a.description])) : {};
     let build = currentId && drafts.get(currentId), selectedPath = [], selectedSlot = null, paletteSlot=null, partQuery = '';
     let diagramView={zoom:null,left:0,top:0},inspectorRoot=null;
     let plans = readPlans(storage), busy = false;
@@ -93,6 +95,7 @@ export function mountWorkshop(root, mode='current') {
     versionLinks.append(editionLink);
     for(const [editionMode,label,route] of [
       ['current','切到现行试装','#workshop'],
+      ['beforeammobox','历史试装 · 弹链箱修正前','#workshop/beforeammobox'],
       ['beforerevolver','历史试装 · 含红左轮','#workshop/beforerevolver'],
       ['beforeaudit','查看 0.7.3 弹容修正前试装','#workshop/beforeaudit'],
       ['beforewinter','查看 0.7.2-4 试装','#workshop/beforewinter'],
@@ -360,10 +363,11 @@ export function mountWorkshop(root, mode='current') {
         const installed=engine.slots(build).map(slot=>slot.installed).filter(Boolean),ammo=installed.filter(child=>data.items[child.itemId].typeMask===data.enums.EquipType.Bullet);
         panel.append(el('p','workshop-ammo','弹药 · '+(ammo.length?ammo.map(child=>itemName(child.itemId)).join('、'):'未装填')));
         const boxes=installed.filter(child=>data.items[child.itemId].slotData?.accsMask===data.enums.AccsTag.AmmoBox);
-        // Native Magazine-only aggregation omits AmmoBox; it does not prove a zero loading limit.
+        // Historical reports preserve the separate belt capacity without inferring a loading limit.
         if(boxes.length){
           for(const box of boxes){const capacity=engine.directCapacity(box);panel.append(el('p','workshop-ammo','弹链箱容量 · '+(capacity.status==='known'?capacity.value:'—')));}
-        }else if(result.assemblyCapacity?.status==='known')panel.append(el('p','workshop-ammo',`整枪弹容 · ${result.assemblyCapacity.value}`));
+        }
+        if((!boxes.length||data.meta.ammoBoxCapacity)&&result.assemblyCapacity?.status==='known')panel.append(el('p','workshop-ammo',`整枪弹容 · ${result.assemblyCapacity.value}`));
       }
       panel.append(el('p','guide-note','变化量对照：裸机基础参数（非完整配装）'));
       const bars=el('dl','native-stats');bars.tabIndex=0;bars.setAttribute('aria-label',isMelee?'武器属性':'武器属性，可在此区域滚动查看');for(const bar of stats.bars){if(bar.status==='known'&&Number.isFinite(bar.value)){const row=nativeStat({...bar,formatted:bar.value.toFixed(2)}),difference=liveReport?.stats.find(s=>s.key===bar.key)?.difference;if(difference)row.querySelector('dd')?.append(differenceLabel(difference,el,true));bars.append(row);}else{const row=el('div','workshop-stat-unknown');row.append(el('dt','',bar.label||'属性'),el('dd','','—'));bars.append(row);}}panel.append(bars);
@@ -500,6 +504,12 @@ export function mountWorkshop(root, mode='current') {
       recordList.replaceChildren();records.querySelector('summary').textContent=`本地方案 · ${editionRecords.length}`;
       if(!editionRecords.length)recordList.append(el('p','guide-note','保存的方案保留在当前浏览器。'));
       if(mode==='current'){
+        const oldCapacity=plans.records.filter(record=>record.rulesIdentity===oldRules.equipmentReview?.rulesIdentity);
+        if(oldCapacity.length){
+          const a=el('a','inline-link','查看弹链箱修正前的原始结果（'+oldCapacity.length+'）');
+          a.href='#workshop/beforeammobox';
+          recordList.append(a);
+        }
         const archived=plans.records.filter(record=>record.rulesIdentity===oldRules.equipmentReview?.previousIdentity&&!compatiblePlan(record));
         if(archived.length){
           const a=el('a','inline-link','查看红左轮旧方案（'+archived.length+'）');

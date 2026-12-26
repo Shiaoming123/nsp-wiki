@@ -26,7 +26,7 @@ export function evaluateModifiers(base, mods = [], ceil = false, combined = fals
   return ceil ? Math.ceil(value) : value;
 }
 
-export function currentWorkshopRules(legacy, corruption, {historical=false,beforeWinter=false,beforeAudit=false,beforeRevolver=false}={}) {
+export function currentWorkshopRules(legacy, corruption, {historical=false,beforeWinter=false,beforeAudit=false,beforeRevolver=false,beforeAmmoBox=false}={}) {
   const projection=corruption.workshopProjection, review=corruption.meta.latestReview;
   if(projection?.schemaVersion!==1||projection.buildId!==corruption.meta.buildId||projection?.baseRulesIdentity!==legacy.meta.rulesIdentity||
     !/^[a-f0-9]{64}$/.test(projection?.rulesIdentity||''))throw Error('现行工坊资料版本不一致');
@@ -73,6 +73,15 @@ export function currentWorkshopRules(legacy, corruption, {historical=false,befor
       rules.mainWeaponIds=rules.mainWeaponIds.filter(id=>!review.disabled.includes(id));
       for(const id of review.disabled) delete rules.items[id];
       rules.meta.rulesIdentity=review.rulesIdentity;
+      const capacity=legacy.ammoBoxReview;
+      if(capacity && !beforeAmmoBox){
+        const {buildId,rulesIdentity,assemblySha256,bundleSha256,configTableSha256,scope}=capacity;
+        if(capacity.previousIdentity!==review.rulesIdentity || !/^[a-f0-9]{64}$/.test(rulesIdentity)) throw Error('工坊弹链箱版本不一致');
+        rules.items.magazine_24_SVG_pistol.name='萨维奇 24发手枪扩容弹匣';
+        rules.items.magazine_65_WOLF_Standard.name='沃尔夫 65发手枪弹鼓';
+        rules.meta={...rules.meta,buildId,rulesIdentity,assemblySha256,bundleSha256,configTableSha256,ammoBoxCapacity:true,partialUpdate:{buildId,scope},
+          latestReview:{...rules.meta.latestReview,gameVersion:'0.7.3-4',installedBuildId:buildId,comparisonBuildId:review.buildId||winter.buildId,assemblySha256,updatedAt:'2026-12-26',announcementUrl:'https://store.steampowered.com/news/app/3299050/view/430820323235989693?l=schinese',notice:'0.7.3-4 · '+scope+' 触发效果未作实战模拟。'}};
+      }else if(beforeAmmoBox)rules.meta.latestReview.notice='历史试装 · 保留弹链箱修正前的计算结果。查看现行弹容请切到现行试装。';
     }
   } else if(beforeAudit) rules.meta.latestReview.notice='0.7.3 历史试装，保留弹容修正前的结果和说明。';
   return rules;
@@ -85,7 +94,8 @@ export function resolveWorkshopRules(legacy, corruption, previous, identity) {
   if (legacy.winterEquipment?.priorRulesIdentity === active) {
     if (identity === legacy.winterEquipment.rulesIdentity) return currentWorkshopRules(legacy, corruption,{beforeAudit:true});
     if (legacy.affixAudit && identity === legacy.affixAudit.rulesIdentity) return currentWorkshopRules(legacy, corruption,{beforeRevolver:true});
-    if (legacy.equipmentReview && identity === legacy.equipmentReview.rulesIdentity) return currentWorkshopRules(legacy, corruption);
+    if (legacy.equipmentReview && identity === legacy.equipmentReview.rulesIdentity) return currentWorkshopRules(legacy, corruption,{beforeAmmoBox:true});
+    if (legacy.ammoBoxReview && identity === legacy.ammoBoxReview.rulesIdentity) return currentWorkshopRules(legacy, corruption);
   }
   if (identity === active) return currentWorkshopRules(legacy, corruption,{beforeWinter:true});
   const frozen = previous.workshopProjection;

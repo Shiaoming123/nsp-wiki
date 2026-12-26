@@ -48,7 +48,7 @@ export function seasonalEnemies(data,date=new Date()){
   const forest=maps.Origin00_1961,base=forest.roaming;
   const note=['圣诞活动','12 月 16 日至次年 1 月 15 日，按浏览器日期展示。游戏以主机日期为准。保险等级取地图内玩家最高值。'];
   forest.roaming={...base,enemies:winter.pools.normal,rainEnemies:winter.pools.rain,
-    fields:[note,...base.fields.filter(([title])=>title!=='落叶成员分支')]};
+    fields:[note,...base.fields]};
   forest.entries=forest.entries.map(e=>e.title==='森林动物区域'
     ?{...e,enemies:winter.pools.animal,fields:[note,...e.fields]}:e);
   return {schemaVersion:data.schemaVersion,buildId:data.buildId,maps};
@@ -145,10 +145,10 @@ export function mountEnemyLayer({host,stage,dialog,signal,onInvalidate,onOpen,on
     if(!current.length)feedback.textContent=data?'当前地图或筛选下没有对应标注。':'';
     for(const e of current){const button=node('button');button.type='button';button.dataset.enemyId=e.id;button.setAttribute('aria-pressed',String(e.id===selected));const title=node('span',caption(e)),sub=node('small',e.role==='support'?'支援方向 · 首波5 / 后续'+e.interval:e.active===false?'配置参考 · 默认未启用':e.groupLabel||kinds[e.kind]);button.append(title,sub);listenOnce(button,'click',()=>showEntry(e.id,true));list.append(button);}
     const roam=data?.maps[mapId]?.roaming;
-    const candidates=pool=>(pool||[]).filter(n=>!targetId||n.id===targetId);
+    const candidates=pool=>(pool||[]).filter(n=>targetId?n.id===targetId:!query||n.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
     if(roam&&(candidates(roam.enemies).length||candidates(roam.rainEnemies).length)){
-      if(targetId&&!current.length)feedback.textContent='仅游荡生成，没有固定出生点。';
-      const summary=node('details','','wm-enemy-roaming');summary.open=Boolean(targetId);summary.append(node('summary','本图游荡生成规则'));appendFields(summary,roam.fields);summary.append(node('p','百分比为选定有效位置后的一次池抽取占比，不是每局遇敌率；等级不符或空分支不重新分配概率。'));appendCandidates(summary,candidates(roam.enemies),roam.rainEnemies?'普通天气候选':'游荡候选');if(roam.rainEnemies)appendCandidates(summary,candidates(roam.rainEnemies),'雨天候选');list.prepend(summary);}
+      if((targetId||query)&&!current.some(e=>e.kind==='birth'))feedback.textContent='仅游荡生成，没有固定出生点。色块表示候选区域，热区只统计预置出生点。';
+      const summary=node('details','','wm-enemy-roaming');summary.open=Boolean(targetId||query);summary.append(node('summary','本图游荡生成规则'));appendFields(summary,roam.fields);summary.append(node('p','百分比为选定有效位置后的一次池抽取占比，不是每局遇敌率；等级不符或空分支不重新分配概率。'));appendCandidates(summary,candidates(roam.enemies),roam.rainEnemies?'普通天气候选':'游荡候选');if(roam.rainEnemies)appendCandidates(summary,candidates(roam.rainEnemies),'雨天候选');list.prepend(summary);}
     renderDetail();renderScenario();
   }
   listen(close,'click',()=>setOpen(false));
@@ -235,7 +235,7 @@ export function mountEnemyLayer({host,stage,dialog,signal,onInvalidate,onOpen,on
     for(const input of controls.querySelectorAll('input'))input.checked=active.has(input.dataset.enemyKind);
     const entry=points.length===1?points[0]:null;
     selected=entry?.id||null;render();repaint();
-    return {name:candidate.name,entry,count:found.length,roaming:Boolean(wanderer)};
+    return {name:candidate.name,entry,count:found.length,roaming:Boolean(wanderer),roamingOnly:Boolean(wanderer)&&!found.some(e=>e.kind==="birth")};
   }
   return {locate,clearTarget,toggle:()=>setOpen(!open),setOpen,syncContainer,draw,getDensity,hit,selectHit,
     placePlayer(position){if(!placing||!scenarioEnabled()||!position?.every(Number.isFinite))return false;player=[position[0],0,position[2]];stopPlacing();renderScenario();repaint();return true;},

@@ -578,8 +578,9 @@ export function mountMapViewer(container, options = {}) {
         name=result.name;
         if(result.entry?.kind==='birth')position=result.entry.position;
         description=position?'初始候选位置，生成后可能移动':result.count?'分布标注 '+result.count+' 处':'仅游荡生成，无固定坐标';
-        if(result.roaming&&result.count)description+='，也可能游荡生成';
-        enemyLayer.setOpen(!result.count,false);
+        if(result.roamingOnly)description='仅游荡生成，无固定坐标';
+        else if(result.roaming&&result.count)description+='，也可能游荡生成';
+        enemyLayer.setOpen(result.roamingOnly||!result.count,false);
       }else{
         const catalog=await window.NpcRecipes.load('npcs').catch(()=>null);
         if(!current())return;

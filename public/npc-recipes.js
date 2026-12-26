@@ -34,7 +34,8 @@
       if (data.meta?.edition !== 'EA' || !/^\d+$/.test(data.meta.buildId) || !Array.isArray(data[kind])) throw Error(labels[kind] + '格式不完整');
       const ids = new Set();
       for (const row of data[kind]) {
-        const expectedBuild = kind === 'recipes' && row.kind === 'barter' ? data.meta.barterBuild
+        const expectedBuild = kind === 'recipes' && data.meta.joystickUpdate?.ids.includes(row.id) ? data.meta.joystickUpdate.buildId
+          : kind === 'recipes' && row.kind === 'barter' ? data.meta.barterBuild
           : kind === 'npcs' && row.id === 'NPC_Task_Christmas' ? data.meta.winterUpdate?.buildId : data.meta.buildId;
         if (!row.id || !row.name || ids.has(row.id) || !/^\d+$/.test(expectedBuild) || row.sourceBuild !== expectedBuild) throw Error(labels[kind] + '条目身份不完整');
         ids.add(row.id);
@@ -66,7 +67,7 @@
     body.append(list);
   }
   function winterBadge(host, record) {
-    const task = record.id === 'NPC_Task_Christmas';
+    const task = record.id === 'NPC_Task_Christmas' || record.introducedIn === '0.7.3';
     if (!task && record.kind !== 'barter') return;
     const badge = window.WikiWinter?.badge(task || record.requirements.some(rule => rule.type === 'date'));
     if (badge) host.append(badge);
