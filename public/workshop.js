@@ -122,6 +122,21 @@ export function mountWorkshop(root, mode='current') {
     announcementLink.href=data.meta.latestReview.announcementUrl;announcementLink.target='_blank';announcementLink.rel='noopener noreferrer';
     versionLinks.append(announcementLink);
     versionNotice.append(versionLinks);
+    const reviewedItems=window.Wiki.data.items.filter(item=>item.equipmentReview);
+    function reviewLink(item){
+      const link=el('a','inline-link',item.name+' · '+item.equipmentReview.title);
+      link.href='#item/'+item.id;
+      return link;
+    }
+    if(mode==='current'&&reviewedItems.length){
+      const reasons=el('details','workshop-conditions equipment-review');
+      reasons.append(el('summary','', '为什么找不到这些装备？'));
+      const list=el('ul','guide-lines');
+      for(const item of reviewedItems){
+        const row=el('li');row.append(reviewLink(item));list.append(row);
+      }
+      reasons.append(list);versionNotice.append(reasons);
+    }
     const controls=el('div','workshop-controls'),primaryControls=el('div','workshop-controls-primary'),secondaryControls=el('div','workshop-controls-secondary'),outputActions=el('div','workshop-output-actions'),trialActions=el('div','workshop-trial-actions');
     primaryControls.setAttribute('aria-label','当前试装与本地方案');secondaryControls.setAttribute('aria-label','比较、导出与分享');controls.append(primaryControls,secondaryControls);secondaryControls.append(trialActions,outputActions);
     const weaponLabel=el('label','','主武器'), weaponSelect=el('select');
@@ -366,6 +381,13 @@ export function mountWorkshop(root, mode='current') {
       if(validation.errors.length||validation.unknowns.length){const issues=el('ul','workshop-issues');for(const issue of [...validation.errors,...validation.unknowns])issues.append(el('li','',issue.message||issue));assembly.append(issues);}
       const panel=el('section','workshop-stats'),statsHeading=el('h2','','武器数据');statsHeading.append(el('small','',`${stats.bars.length} 项${isMelee?'':' · 区域内滚动查看'}`));panel.append(statsHeading);
       if(build.itemId==='reciver_CookieCrumbs_RedRevolver')panel.append(el('p','guide-note','历史参数 · 红左轮装备配置已停用，以下数值仅供查看旧方案。'));
+      if(mode!=='current'){
+        const ids=new Set(engine.slots(build).map(slot=>slot.installed?.itemId));
+        for(const item of reviewedItems)if(ids.has(item.id)){
+          const warning=el('p','guide-note','仅供回看 · 当前版本缺少装备参数。');
+          warning.append(reviewLink(item));panel.append(warning);
+        }
+      }
       if(!isMelee){
         const installed=engine.slots(build).map(slot=>slot.installed).filter(Boolean),ammo=installed.filter(child=>data.items[child.itemId].typeMask===data.enums.EquipType.Bullet);
         panel.append(el('p','workshop-ammo','弹药 · '+(ammo.length?ammo.map(child=>itemName(child.itemId)).join('、'):'未装填')));
@@ -400,7 +422,9 @@ export function mountWorkshop(root, mode='current') {
           if(!active()||!content.isConnected)return;
           const binding=current.itemApplicability[host.itemId];
           content.replaceChildren(el('p','guide-note',current.meta.latestReview.gameVersion + ' 装备池候选。新生成受抽取组限制，触发条件见词条详情。旧版试装使用独立规则。'));
-          if(!binding||!['bound','no-pool','not-equipment'].includes(binding.status)){
+          if(binding?.status==='missing-equip'&&getItem(host.itemId)?.equipmentReview){
+            content.append(reviewLink(getItem(host.itemId)));
+          }else if(!binding||!['bound','no-pool','not-equipment'].includes(binding.status)){
             content.append(el('p','guide-note','此部件的当前候选尚未核实。'));
           }else{
             const list=el('ul','guide-lines workshop-current-affix-list');
@@ -484,7 +508,13 @@ export function mountWorkshop(root, mode='current') {
           const installed=slot.installed?.itemId===candidate.itemId&&JSON.stringify(slot.installed.affixes||[])===JSON.stringify(preset);card.setAttribute('aria-pressed',String(installed));
           if(installed)card.append(el('span','workshop-part-state','已装配'));
           card.addEventListener('dragstart',event=>{event.dataTransfer.setData('application/x-nsp-workshop',JSON.stringify({itemId:candidate.itemId,affixes:preset,rulesIdentity:rulesIdentity}));event.dataTransfer.effectAllowed='copy';});const entry=el('div','workshop-part-entry');entry.classList.toggle('is-equipped',installed);entry.append(card,itemProperties(candidate.itemId));grid.append(entry);
-        }if(!candidates.length)grid.append(el('p','guide-note','没有兼容配件，可检查主件口径及词条。'));
+        }
+        if(!candidates.length){
+          const query=partQuery.trim().toLocaleLowerCase();
+          const matches=mode==='current'&&query?reviewedItems.filter(item=>item.name.toLocaleLowerCase().includes(query)):[];
+          if(matches.length)grid.append(...matches.map(reviewLink));
+          else grid.append(el('p','guide-note','没有兼容配件，可检查主件口径及词条。'));
+        }
       }
       const tabs=el('div','workshop-slot-tabs');tabs.setAttribute('aria-label','选择装配槽位');for(const target of visibleSlots()){const tab=button(slotLabel(target),event=>chooseSlot(target,event));tab.setAttribute('aria-pressed',String(pathKey(target.path)===pathKey(paletteSlot.path)&&target.index===paletteSlot.index));tab.title=itemName(engine.nodeAt(build,target.path).itemId)+' · '+slotLabel(target);tabs.append(tab);}
       search.oninput=()=>{partQuery=search.value;drawCandidates();};const tools=el('div','workshop-parts-tools');tools.append(search,count);parts.append(tabs,tools,grid);workspace.append(parts);drawCandidates();

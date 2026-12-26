@@ -6,6 +6,61 @@
   },
   "records": [
     {
+      "id": "wiki-20261226-bindings",
+      "kind": "wiki",
+      "date": "2026-12-26",
+      "version": "20261226-bindings",
+      "title": "燃烧弹、钢筋长刀与装备来源核对",
+      "publication": "主站版本 20261226-bindings",
+      "verification": "本机配置、程序集与工坊计算核对",
+      "verifiedBuild": "27646541",
+      "summary": "修正 17 把枪的适配弹药，补充 4 件物品缺少装备参数的原因和旧方案入口。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "items",
+          "title": "7.62mm 燃烧弹与普通弹共用图标",
+          "after": "两者没有共用伤害参数。红色燃烧弹道属于红左轮的专用逻辑，燃烧霰弹枪的效果来自「灰烬」。",
+          "links": [
+            {
+              "label": "7.62mm燃烧弹",
+              "route": "#item/bullet_762_fire"
+            },
+            {
+              "label": "红左轮",
+              "route": "#item/reciver_CookieCrumbs_RedRevolver"
+            },
+            {
+              "label": "燃烧霰弹枪",
+              "route": "#item/reciver_FireShotgun"
+            }
+          ]
+        },
+        {
+          "module": "workshop",
+          "title": "缺少装备参数时如何查看",
+          "after": "钢筋长刀没有可核对的轻重击，红包也不能作为箭矢。工坊现在提供原因和物品链接。含这些物品的旧方案仍可按原规则回看。",
+          "links": [
+            {
+              "label": "钢筋长刀",
+              "route": "#item/reciver_cold_rebarBlade"
+            },
+            {
+              "label": "红包",
+              "route": "#item/pack_redEnvelope"
+            },
+            {
+              "label": "武器工坊",
+              "route": "#workshop"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "wiki-20261226-parts",
       "kind": "wiki",
       "date": "2026-12-26",

@@ -489,6 +489,17 @@
     if(detailsOnly)fragment.append(hero,body);
     else{const layout=el('div','item-detail-layout');summary.append(hero);layout.append(summary,body);fragment.append(layout);}
     if(item.description&&!item.archived)summary.append(el('p', 'description', item.description));
+    if(item.equipmentReview&&!item.archived&&!exportOnly){
+      const links=el('div','related-links'),history=el('a','inline-link','回看旧版试装');
+      history.href='#workshop/'+item.equipmentReview.history;
+      links.append(history);
+      const related=item.id==='bullet_762_fire'?['bullet_762','reciver_FireShotgun','reciver_CookieCrumbs_RedRevolver']:item.id==='reciver_CookieCrumbs_RedRevolver'?['bullet_762_fire']:[];
+      for(const id of related){
+        const other=getItem(id);if(!other)continue;
+        const link=el('a','inline-link',other.name);link.href='#item/'+id;links.append(link);
+      }
+      summary.append(links);
+    }
     if(item.sourceTag?.note)summary.append(el('p', 'item-source-note', item.sourceTag.note));
     if (item.archived) {
       fragment.dataset.archived='true'; fragment.dataset.itemId=item.id;if(!exportOnly){window.ItemCommunity?.mount(fragment,item.id);window.WikiCardImage?.mount(fragment);}
