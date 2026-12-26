@@ -90,6 +90,7 @@ export function createEngine(data) {
   }
   function compatibility(build, path, slotIndex, plugin) {
     const accept = nodeAt(build, path), sd = slotOf(itemOf(accept)), pd = slotOf(itemOf(plugin));
+    if (itemOf(plugin)?.missingEquipment) return {compatible:false,code:'MISSING_EQUIPMENT',message:itemOf(plugin).name+'缺少装备参数，请在配件核对前的历史试装中查看原记录'};
     if (!accept || !sd || !pd || !Array.isArray(plugin?.affixes) || !Array.isArray(plugin?.children)) return {compatible:false, code:'SLOT_BINDING_UNKNOWN', message:'缺少当前原生槽位绑定'};
     if (!Number.isSafeInteger(slotIndex) || !sd.slots?.[slotIndex]) return {compatible:false, code:'SLOT_INDEX', message:'槽位索引不存在'};
     if (!intersects(sd.slots[slotIndex].accsMask, pd.accsMask)) return {compatible:false, code:'SLOT_TYPE', message:'配件接口类型不兼容'};
@@ -115,6 +116,7 @@ export function createEngine(data) {
       if (++count > engineLimits.maxNodes || path.length > engineLimits.maxDepth) return error('WEBSITE_TREE_LIMIT', path, '超出网站装配树大小限制', true);
       const item = itemOf(node);
       if (typeof node.itemId !== 'string' || node.itemId.length>256 || !Object.hasOwn(items, node.itemId)) return error('ITEM_UNKNOWN', path, '当前规则没有此装备', true);
+      if (item.missingEquipment) return error('MISSING_EQUIPMENT',path,item.name+'缺少装备参数，请在配件核对前的历史试装中查看原记录',true);
       if (item.selectable===false) error('ITEM_NOT_SELECTABLE',path,'此配置不在当前工坊可选装备范围');
       if (root && !mainWeaponIds.has(node.itemId)) error('MAIN_ITEM', path, '根节点必须是当前可选主武器');
       if (!Array.isArray(node.affixes) || node.affixes.length > engineLimits.maxAffixes || !Array.isArray(node.children) || node.children.length>engineLimits.maxNodes) return error('NODE_ARRAYS', path, '词条和子部件必须为大小受限的有序数组', true);
@@ -368,6 +370,17 @@ export function createEngine(data) {
       bars.push({...bar,label:bar.label || bar.key,value:status==='known'?value.value:null,status,reason:unknown,
         barCap:bar.cap,barNegative:bar.isNegative,barOrder:bar.order ?? index,barRender:renderer,barDots:bar.dotsCount,
         formatted:status==='known'?new Intl.NumberFormat('en-US',{maximumFractionDigits:2,useGrouping:false}).format(value.value):'待核实'});
+    }
+    // The native weapon panel omits some values that are applied by installed parts.
+    if(data.meta.partsReview&&build.children.length){
+      const bare=calculate(createBuild(build.itemId)).values;
+      const labels={speed:'弹速',repel:'击退',recoil:'射击反冲',switchTime:'切换时间',critRate:'弱点攻击几率 (%)',moveSpeed:'持用移速修正',volume:'枪声响度',spreadLimit:'扩散上限',spreadInit:'初始扩散',aoeSize:'作用范围'};
+      for(const [key,label] of Object.entries(labels)){
+        const stat=calculated.values[key],base=bare[key];
+        if(!stat||stat.status!=='known'||base?.status==='unknown'||stat.value===(base?.value??0)||bars.some(b=>b.key===key))continue;
+        const scale=key==='critRate'?100:1,value=stat.value*scale;
+        bars.push({key,label,value,status:'known',formatted:value.toFixed(2),supplemental:true,barOrder:100+bars.length,scale});
+      }
     }
     return {status:bars.some(b=>b.status!=='known')?'partial':'known',groupIndex,bars,calculated};
   }

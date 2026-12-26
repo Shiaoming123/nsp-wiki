@@ -26,7 +26,7 @@ export function evaluateModifiers(base, mods = [], ceil = false, combined = fals
   return ceil ? Math.ceil(value) : value;
 }
 
-export function currentWorkshopRules(legacy, corruption, {historical=false,beforeWinter=false,beforeAudit=false,beforeRevolver=false,beforeAmmoBox=false}={}) {
+export function currentWorkshopRules(legacy, corruption, {historical=false,beforeWinter=false,beforeAudit=false,beforeRevolver=false,beforeAmmoBox=false,beforeParts=false}={}) {
   const projection=corruption.workshopProjection, review=corruption.meta.latestReview;
   if(projection?.schemaVersion!==1||projection.buildId!==corruption.meta.buildId||projection?.baseRulesIdentity!==legacy.meta.rulesIdentity||
     !/^[a-f0-9]{64}$/.test(projection?.rulesIdentity||''))throw Error('现行工坊资料版本不一致');
@@ -81,6 +81,16 @@ export function currentWorkshopRules(legacy, corruption, {historical=false,befor
         rules.items.magazine_65_WOLF_Standard.name='沃尔夫 65发手枪弹鼓';
         rules.meta={...rules.meta,buildId,rulesIdentity,assemblySha256,bundleSha256,configTableSha256,ammoBoxCapacity:true,partialUpdate:{buildId,scope},
           latestReview:{...rules.meta.latestReview,gameVersion:'0.7.3-4',installedBuildId:buildId,comparisonBuildId:review.buildId||winter.buildId,assemblySha256,updatedAt:'2026-12-26',announcementUrl:'https://store.steampowered.com/news/app/3299050/view/430820323235989693?l=schinese',notice:'0.7.3-4 · '+scope+' 触发效果未作实战模拟。'}};
+        const parts=legacy.partsReview;
+        if(parts&&!beforeParts){
+          if(parts.previousIdentity!==rulesIdentity||parts.buildId!==buildId||!/^[a-f0-9]{64}$/.test(parts.rulesIdentity))throw Error('工坊配件版本不一致');
+          for(const id of parts.disabled){
+            if(rules.items[id]?.equipId!=='fist')throw Error('配件配置已变化，请重新核对');
+            rules.items[id]={...rules.items[id],selectable:false,missingEquipment:true};
+          }
+          rules.meta={...rules.meta,rulesIdentity:parts.rulesIdentity,partsReview:true,partialUpdate:{buildId,scope:parts.scope},
+            latestReview:{...rules.meta.latestReview,notice:'0.7.3-4 · '+parts.scope+' 触发效果未作实战模拟。'}};
+        }else if(beforeParts)rules.meta.latestReview.notice='历史试装 · 配件核对前。燃烧弹、红包和钢筋长刀缺少装备参数，旧装配结果仅供回看。';
       }else if(beforeAmmoBox)rules.meta.latestReview.notice='历史试装 · 保留弹链箱修正前的计算结果。查看现行弹容请切到现行试装。';
     }
   } else if(beforeAudit) rules.meta.latestReview.notice='0.7.3 历史试装，保留弹容修正前的结果和说明。';
@@ -95,7 +105,8 @@ export function resolveWorkshopRules(legacy, corruption, previous, identity) {
     if (identity === legacy.winterEquipment.rulesIdentity) return currentWorkshopRules(legacy, corruption,{beforeAudit:true});
     if (legacy.affixAudit && identity === legacy.affixAudit.rulesIdentity) return currentWorkshopRules(legacy, corruption,{beforeRevolver:true});
     if (legacy.equipmentReview && identity === legacy.equipmentReview.rulesIdentity) return currentWorkshopRules(legacy, corruption,{beforeAmmoBox:true});
-    if (legacy.ammoBoxReview && identity === legacy.ammoBoxReview.rulesIdentity) return currentWorkshopRules(legacy, corruption);
+    if (legacy.ammoBoxReview && identity === legacy.ammoBoxReview.rulesIdentity) return currentWorkshopRules(legacy, corruption,{beforeParts:true});
+    if (legacy.partsReview && identity === legacy.partsReview.rulesIdentity) return currentWorkshopRules(legacy, corruption);
   }
   if (identity === active) return currentWorkshopRules(legacy, corruption,{beforeWinter:true});
   const frozen = previous.workshopProjection;

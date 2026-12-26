@@ -6,6 +6,53 @@
   },
   "records": [
     {
+      "id": "wiki-20261226-parts",
+      "kind": "wiki",
+      "date": "2026-12-26",
+      "version": "20261226-parts",
+      "title": "配件装配与整枪属性核对",
+      "publication": "主站版本 20261226-parts",
+      "verification": "本机配置、程序集与工坊计算核对",
+      "verifiedBuild": "27646541",
+      "summary": "补充配件与弹药改变的整枪属性，修正缺少装备参数的物品仍可装入的问题。",
+      "source": {
+        "label": "更新档案",
+        "url": "/updates/"
+      },
+      "changes": [
+        {
+          "module": "workshop",
+          "title": "导轨上的瞄具也能看到变化",
+          "after": "在 AA AP7 蝰上装入 沃尔夫 K 标准导轨，再装断续点 6 倍长臂瞄具 G，可查看切换时间与弱点攻击几率的变化。补充数值按整枪计算，弹药属性按一发计入。",
+          "links": [
+            {
+              "label": "武器工坊",
+              "route": "#workshop"
+            },
+            {
+              "label": "长臂瞄具 G",
+              "route": "#item/scope_6x_WOLF_LongArm_G"
+            }
+          ]
+        },
+        {
+          "module": "items",
+          "title": "缺少装备参数的物品",
+          "after": "7.62mm燃烧弹、红包和钢筋长刀有物品记录，但缺少对应装备参数。现行方案不再把它们当配件，原方案可在历史试装中查看。",
+          "links": [
+            {
+              "label": "7.62mm燃烧弹",
+              "route": "#item/bullet_762_fire"
+            },
+            {
+              "label": "配件核对前",
+              "route": "#workshop/beforeparts"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "wiki-20261226-winter",
       "kind": "wiki",
       "date": "2026-12-26",

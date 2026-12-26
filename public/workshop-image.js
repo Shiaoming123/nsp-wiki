@@ -94,9 +94,9 @@ export async function renderWorkshopImage(report,assemblyData,{signal,statStyles
   signal?.throwIfAborted();const text=layoutReport(report,()=>0,960,nativeEffects,displayCopy).regions.flatMap(region=>[region.label||'',region.value||'',...(region.lines||[])]).join('\n')+'\n暂无组合图';const family=await window.WikiTypography.prepare(document,text,{weights:[400],signal});signal?.throwIfAborted();
   const probe=document.createElement('canvas').getContext('2d');const measure=(text,size=22)=>{probe.font=`${size}px ${family}`;return probe.measureText(text).width;};
   const layout=layoutReport(report,measure,960,nativeEffects,displayCopy),composition=composeWeapon(report.build,assemblyData);
-  if(report.stats.some(stat=>!statStyles?.[stat.key]))throw Error('原生属性条样式资料未加载，请刷新后重试');
+  if(report.stats.some(stat=>!stat.supplemental&&!statStyles?.[stat.key]))throw Error('原生属性条样式资料未加载，请刷新后重试');
   const textures=[];function collect(value){if(typeof value==='string')textures.push(value);else if(value&&typeof value==='object')Object.values(value).forEach(collect);}
-  report.stats.forEach(stat=>collect(statStyles[stat.key]));
+  report.stats.forEach(stat=>{if(!stat.supplemental)collect(statStyles[stat.key]);});
   const urls=[...new Set([...composition.layers.map(l=>l.url),...report.parts.map(p=>p.icon).filter(Boolean),...textures])],loaded=new Map(await Promise.all(urls.map(async url=>[url,await loadImage(url,signal)])));
   signal?.throwIfAborted();const canvas=document.createElement('canvas');canvas.width=layout.width;canvas.height=layout.height;
   const ctx=canvas.getContext('2d');ctx.fillStyle='#1b2325';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.strokeStyle='#ffffff03';ctx.lineWidth=1;
@@ -112,7 +112,7 @@ export async function renderWorkshopImage(report,assemblyData,{signal,statStyles
     }
     if(region.stat){
       ctx.fillStyle=colors.text;ctx.font=`${region.size}px ${family}`;ctx.fillText(region.label,region.x,region.y);
-      drawNativeBar(ctx,region,statStyles[region.stat.key],loaded);ctx.textAlign='right';ctx.fillText(region.value,region.valueX,region.y);ctx.textAlign='left';continue;
+      if(!region.stat.supplemental)drawNativeBar(ctx,region,statStyles[region.stat.key],loaded);ctx.textAlign='right';ctx.fillText(region.value,region.valueX,region.y);ctx.textAlign='left';continue;
     }
     ctx.fillStyle=region.color;ctx.font=`${region.size}px ${family}`;region.lines.forEach((line,index)=>ctx.fillText(line,region.x,region.y+index*(region.size+7)));
     if(region.heading){const start=region.x+measure(region.lines[0],region.size)+14;ctx.strokeStyle=colors.border;ctx.beginPath();ctx.moveTo(start,region.y+12.5);ctx.lineTo(canvas.width-28,region.y+12.5);ctx.stroke();}

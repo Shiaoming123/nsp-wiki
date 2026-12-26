@@ -463,7 +463,7 @@
       try{
         const module=await import('./workshop.js');
         if(n!==serial||page!=='workshop')return;
-        workshopMount=module.mountWorkshop($('guide-root'),['legacy','previous','historical','beforewinter','beforeaudit','beforerevolver','beforeammobox'].includes(parts[1])?parts[1]:'current');
+        workshopMount=module.mountWorkshop($('guide-root'),['legacy','previous','historical','beforewinter','beforeaudit','beforerevolver','beforeammobox','beforeparts'].includes(parts[1])?parts[1]:'current');
         await workshopMount.ready;
       }catch(error){if(n===serial)$('guide-root').replaceChildren(el('p','status error','工坊载入失败：'+error.message),link('尝试打开旧版工坊','#workshop/legacy'));}
       return;
